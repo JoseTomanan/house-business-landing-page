@@ -16,7 +16,7 @@ const photos = [
   { src: roofDeck, alt: "Covered roof deck with dining tables overlooking the trees" },
 ];
 
-const secondsPerSlide = 30;
+const loopDuration = photos.length * 30;
 const control = "hero-control tap-control size-11 rounded-full text-white hover:text-white";
 
 export function HeroCarousel() {
@@ -27,6 +27,8 @@ export function HeroCarousel() {
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
   const playing = !paused && !reducedMotion;
+  // Start the loop at the selected photo so a full set of clones follows it.
+  const slides = playing ? [...photos.slice(initialSlide), ...photos.slice(0, initialSlide)] : photos;
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,7 +49,7 @@ export function HeroCarousel() {
         return bounds.left <= left + width / 2 && bounds.right > left + width / 2;
       });
       const index = Number(visible?.dataset.index ?? 0);
-      setInitialSlide((index + offset + photos.length) % photos.length);
+      setInitialSlide((initialSlide + index + offset + photos.length) % photos.length);
     }
     setPaused(true);
   }
@@ -55,12 +57,8 @@ export function HeroCarousel() {
   return (
     <section ref={viewport} aria-label="House photos" aria-roledescription="carousel" className="hero-carousel relative flex justify-center overflow-hidden">
       <div
-        className={`aspect-4/3 h-(--hero-height) min-w-1/3 shrink-0 ${playing ? "hero-playing" : ""}`}
-        style={{
-          "--loop-duration": `${photos.length * secondsPerSlide}s`,
-          "--loop-distance": `${photos.length * -100}%`,
-          "--loop-delay": `${-initialSlide * secondsPerSlide}s`,
-        } as React.CSSProperties}
+        className={`h-(--hero-height) w-full ${playing ? "hero-playing" : ""}`}
+        style={{ "--loop-duration": `${loopDuration}s` } as React.CSSProperties}
         onPointerDown={(event) => {
           if (!playing || !event.isPrimary || event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -82,6 +80,7 @@ export function HeroCarousel() {
           ref={slider}
           className="hero-slider"
           arrows={false}
+          variableWidth
           centerMode
           centerPadding="0px"
           infinite
@@ -92,18 +91,19 @@ export function HeroCarousel() {
           touchThreshold={20}
           draggable={!playing}
         >
-          {photos.map(({ src, alt }, index) => (
-            <div key={src.src}>
+          {slides.map(({ src, alt }) => (
+            // Slick needs a numeric initial width. CSS sizes the slide to its image.
+            <div key={src.src} style={{ width: 0 }}>
               <div className="hero-photo relative mx-1 h-(--hero-height)">
                 <Image
                   src={src}
                   alt={alt}
-                  fill
-                  sizes="max(34vw, 112svh, 24rem)"
-                  preload={index === 0}
-                  loading={index === 0 ? undefined : "eager"}
+                  sizes={`${Math.ceil(100 * 5 / 6 * src.width / src.height)}svh`}
+                  preload={src === house}
+                  loading={src === house ? undefined : "eager"}
                   draggable={false}
-                  className="object-cover"
+                  style={{ aspectRatio: `${src.width} / ${src.height}` }}
+                  className="h-full w-auto max-w-none"
                 />
               </div>
             </div>

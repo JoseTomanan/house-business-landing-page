@@ -40,7 +40,7 @@ body {
 }
 
 .hero-carousel {
-  --hero-height: max(18rem, 100svh * 5 / 6);
+  --hero-height: calc(100svh * 5 / 6);
   background: white;
 }
 
@@ -49,19 +49,29 @@ body {
   touch-action: pan-y pinch-zoom;
 }
 
+.hero-slider .slick-track {
+  /* Slick estimates the track width from the viewport, which varies independently of the photos. */
+  width: max-content !important;
+}
+
+.hero-slider .slick-slide {
+  min-width: max-content;
+}
+
 .hero-slider .slick-slide > div {
   line-height: 0;
 }
 
 @keyframes hero-scroll {
   to {
-    translate: var(--loop-distance) 0;
+    /* Slick renders one full set of clones on either side of the photos. */
+    translate: calc(-100% / 3) 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-playing .slick-slide {
-    animation: hero-scroll var(--loop-duration) linear var(--loop-delay) infinite;
+  .hero-playing .slick-track {
+    animation: hero-scroll var(--loop-duration) linear infinite;
   }
 }
 
