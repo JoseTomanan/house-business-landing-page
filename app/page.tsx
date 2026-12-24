@@ -1,10 +1,9 @@
 import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
-import Image from "next/image";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
 import { MESSENGER_URL } from "@/constants";
-import house from "./hero/house.webp";
-import roofDeck from "./hero/roof-deck.webp";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
@@ -17,47 +16,32 @@ export default function Home() {
       </header>
 
       <main>
-        <div className="@container grid bg-paper sm:h-[36vw] sm:grid-cols-[4fr_3fr] sm:gap-1">
-          <div className="relative bg-ink">
-            <Image
-              src={house}
-              alt="Street view of the two-storey house and its balcony"
-              preload
-              sizes="(min-width: 40rem) 57.15vw, 100vw"
-              className="h-auto w-full object-cover sm:absolute sm:inset-0 sm:h-full"
-            />
-            <div className="hero-caption flex flex-col gap-2 text-white sm:gap-3">
-              <h1 className="font-display text-[clamp(2rem,9vw,4rem)] leading-none tracking-[-0.015em] sm:text-[min(5.25vw,4.75rem)]">
+        <div className="relative isolate overflow-hidden bg-ink">
+          <HeroCarousel />
+          <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
+            <div className="page-shell flex flex-col items-center gap-2 sm:gap-3">
+              <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
                 Tomanan Transient House
               </h1>
               <p className="flex items-center gap-2 text-xs font-semibold lg:text-sm">
                 <MapPin className="size-4 shrink-0" aria-hidden="true" />
                 Sta Barbara, Pangasinan, Philippines
               </p>
-              <div className="mt-2 flex flex-wrap gap-3">
-                <a href="#availability" className="hero-link tap-control bg-tide text-ink hover:bg-white">
-                  Check availability
-                  <ArrowDown className="size-5" aria-hidden="true" />
-                </a>
-                <a
-                  href={MESSENGER_URL}
-                  className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink"
-                >
-                  <MessageCircle className="size-5" aria-hidden="true" />
-                  Contact us
-                </a>
+              <div className="mt-2 flex flex-wrap justify-center gap-3 max-[23rem]:w-full">
+                <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
+                  <a href="#availability">
+                    Check availability
+                    <ArrowDown className="size-5" aria-hidden="true" />
+                  </a>
+                </Button>
+                <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
+                  <a href={MESSENGER_URL}>
+                    <MessageCircle className="size-5" aria-hidden="true" />
+                    Contact us
+                  </a>
+                </Button>
               </div>
             </div>
-          </div>
-          <div className="relative aspect-[4/3] bg-tide sm:aspect-auto">
-            <Image
-              src={roofDeck}
-              alt="Covered roof deck with dining tables overlooking the trees"
-              fill
-              loading="eager"
-              sizes="(min-width: 40rem) 42.86vw, 100vw"
-              className="object-cover"
-            />
           </div>
         </div>
 

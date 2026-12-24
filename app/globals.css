@@ -39,30 +39,31 @@ body {
   padding-right: var(--page-gutter-right);
 }
 
-.hero-caption {
-  position: relative;
-  padding-block: 5rem 1.25rem;
-  margin-top: -7rem;
-  background: linear-gradient(transparent, var(--color-ink) 7rem);
-  padding-left: calc(var(--page-gutter-left) + max(0px, (100cqw - var(--page-width)) / 2));
-  padding-right: var(--page-gutter-right);
+.hero-slider .slick-list {
+  touch-action: pan-y pinch-zoom;
 }
 
-@media (width >= 40rem) {
-  .hero-caption {
-    position: absolute;
-    inset: auto 0 0;
-    margin-top: 0;
-    padding-block: 10vw 3vw;
-    padding-right: 1rem;
-    background: linear-gradient(transparent, rgb(0 0 0 / 70%));
-    text-shadow: 0 1px 4px rgb(0 0 0 / 65%);
-  }
+.hero-slider .slick-slide > div {
+  line-height: 0;
+}
+
+.hero-caption {
+  padding-block: 5rem clamp(1.25rem, 3vw, 3rem);
+  background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));
+  text-shadow: 0 1px 5px rgb(0 0 0 / 80%);
 }
 
 .hero-link {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold max-[23rem]:w-full sm:max-md:px-2.5 lg:min-h-14 lg:px-6 lg:text-base;
+  @apply pointer-events-auto min-h-12 rounded-full px-4 text-sm font-semibold max-[23rem]:w-full lg:min-h-14 lg:px-6 lg:text-base;
   text-shadow: none;
+}
+
+.hero-control {
+  transition: none;
+}
+
+.hero-control:active {
+  background: rgb(255 255 255 / 24%);
 }
 
 .tap-control {
@@ -79,6 +80,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-link,
+  .hero-control,
   .carousel-arrow,
   .calendar-day,
   .calendar-arrow {
@@ -86,6 +88,7 @@ body {
   }
 
   .hero-link:active:not(:focus-visible),
+  .hero-control:active,
   .carousel-arrow:active:not(:disabled),
   .calendar-day:active,
   .calendar-arrow:active[aria-disabled="false"] {
@@ -101,6 +104,7 @@ body {
 }
 
 .hero-link:focus-visible,
+.hero-control:focus-visible,
 .carousel-arrow:focus-visible {
   outline-color: white;
   box-shadow: 0 0 0 3px var(--color-ink);
@@ -117,6 +121,10 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .hero-control:hover {
+    background: rgb(255 255 255 / 16%);
+  }
+
   .carousel-arrow:hover:not(:disabled) {
     background: var(--color-tide);
   }
