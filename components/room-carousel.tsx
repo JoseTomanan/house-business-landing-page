@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Carousel,
   CarouselContent,
@@ -33,11 +33,15 @@ const peso = new Intl.NumberFormat("en-PH", {
 });
 
 const arrowClass =
-  "carousel-arrow tap-control static size-11 cursor-pointer translate-x-0 translate-y-0 rounded-full border-line bg-transparent p-0 text-ink shadow-none transition-none hover:bg-transparent disabled:opacity-40";
+  "carousel-arrow tap-control static size-11 cursor-pointer translate-x-0 translate-y-0 rounded-full bg-paper p-0 text-ink shadow-none transition-none hover:bg-paper hover:text-ink";
 
-export function RoomCarousel() {
+const rotationDelay = 6500;
+
+export function RoomCarousel({ children }: { children: ReactNode }) {
+  const carouselRef = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<CarouselApi>();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [autoplay, setAutoplay] = useState(true);
 
   useEffect(() => {
     if (!api) return;
@@ -48,75 +52,89 @@ export function RoomCarousel() {
 
     updateSelection(api);
     api.on("select", updateSelection).on("reInit", updateSelection);
+    api.on("pointerDown", stopAutoplay);
 
     return () => {
       api.off("select", updateSelection).off("reInit", updateSelection);
+      api.off("pointerDown", stopAutoplay);
     };
   }, [api]);
+
+  useEffect(() => {
+    if (!api || !autoplay) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const timer = window.setInterval(() => {
+      if (document.hidden || motion.matches) return;
+      if (hover.matches && carouselRef.current?.matches(":hover")) return;
+
+      api.scrollNext();
+    }, rotationDelay);
+
+    return () => window.clearInterval(timer);
+  }, [api, autoplay]);
+
+  function stopAutoplay() {
+    setAutoplay(false);
+  }
 
   const selectedRoom = rooms[selectedIndex];
 
   return (
     <Carousel
+      ref={carouselRef}
       aria-label="Browse rooms"
       className="min-w-0"
-      opts={{ breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } }}
+      opts={{ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } }}
       setApi={setApi}
+      onFocusCapture={stopAutoplay}
     >
-      <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
-        {rooms.map(({ number, photo, nightlyRate }, index) => (
-          <CarouselItem
-            key={number}
-            aria-label={`Room ${number}`}
-            aria-hidden={index !== selectedIndex}
-            className="pl-0"
-          >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-tide sm:aspect-[3/2]">
-              <Image
-                src={photo}
-                alt={`Illustrative placeholder for Room ${number}`}
-                fill
-                preload={index === 0}
-                sizes="(min-width: 83rem) 680px, (min-width: 64rem) 55vw, 90vw"
-                className="object-cover"
-                draggable={false}
-              />
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-4 pb-3">
-              <h2 className="font-display text-4xl leading-none sm:text-[2.75rem]">Room {number}</h2>
-              <p className="text-base text-muted-ink">
-                <span className="text-xl font-semibold tabular-nums text-ink">{peso.format(nightlyRate)}</span>
-                {" / night"}
-              </p>
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-
-      <p role="status" className="sr-only">
-        Room {selectedRoom.number} of {rooms.length}, {peso.format(selectedRoom.nightlyRate)} per night
-      </p>
-      <div className="flex flex-wrap items-center justify-between gap-1 border-t border-line pt-3">
-        <div className="flex flex-wrap gap-0.5 sm:gap-1.5" role="group" aria-label="Jump to a room">
-          {rooms.map(({ number }, index) => (
-            <button
-              key={number}
-              type="button"
-              aria-label={`Go to Room ${number}`}
-              aria-current={index === selectedIndex}
-              onClick={() => api?.scrollTo(index)}
-              className="room-picker tap-control grid size-11 cursor-pointer place-items-center rounded-full text-sm font-semibold text-muted-ink aria-[current=true]:bg-lagoon aria-[current=true]:text-white"
-            >
-              {number}
-            </button>
-          ))}
+      <div className="relative isolate overflow-hidden [--hero-inset:1rem] sm:[--hero-inset:1.75rem] lg:[--hero-inset:2.5rem]">
+        <div className="absolute bottom-(--hero-inset) left-(--hero-inset) z-10 w-[calc(100%-9rem)] text-white sm:w-[60%]">
+          {children}
         </div>
-        <div className="flex gap-1.5">
-          <CarouselPrevious className={arrowClass} />
-          <CarouselNext className={arrowClass} />
+        <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
+          {rooms.map(({ number, photo, nightlyRate }, index) => (
+            <CarouselItem
+              key={number}
+              aria-label={`Room ${number}`}
+              aria-hidden={index !== selectedIndex}
+              className="pl-0"
+            >
+              <div className="relative aspect-[2/3] bg-ink sm:aspect-[8/5] lg:aspect-[21/10]">
+                <Image
+                  src={photo}
+                  alt={`Illustrative placeholder for Room ${number}`}
+                  fill
+                  preload={index === 0}
+                  sizes="(min-width: 83rem) 74.7rem, (min-width: 40rem) 90vw, 100vw"
+                  className="object-cover"
+                  draggable={false}
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/60 via-30% to-transparent to-75%" />
+                <div className="absolute right-(--hero-inset) bottom-(--hero-inset) text-right text-white">
+                  <h2 className="font-display text-[1.75rem] leading-none sm:text-5xl">
+                    Room {number}
+                  </h2>
+                  <p className="mt-2 inline-flex items-baseline gap-1 rounded-full bg-paper px-2.5 py-1 text-xs whitespace-nowrap text-ink sm:px-3 sm:py-1.5 sm:text-sm">
+                    <span className="text-sm font-semibold tabular-nums sm:text-base">{peso.format(nightlyRate)}</span>
+                    {" / night"}
+                  </p>
+                </div>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <div className="absolute top-3 right-[max(0.75rem,env(safe-area-inset-right,0px))] flex gap-2 sm:top-5 sm:right-5 lg:top-6 lg:right-6" onClick={stopAutoplay}>
+          <CarouselPrevious className={arrowClass} aria-label="Previous room" />
+          <CarouselNext className={arrowClass} aria-label="Next room" />
         </div>
       </div>
-      <p className="mt-3 text-sm text-muted-ink">Placeholder photos and nightly rates.</p>
+
+      <p role="status" aria-live={autoplay ? "off" : "polite"} className="sr-only">
+        Room {selectedRoom.number} of {rooms.length}, {peso.format(selectedRoom.nightlyRate)} per night
+      </p>
     </Carousel>
   );
 }

@@ -30,10 +30,20 @@ body {
 }
 
 .page-shell {
+  --page-gutter-left: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-left, 0px));
+  --page-gutter-right: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-right, 0px));
+
   max-width: 83rem;
   margin-inline: auto;
-  padding-left: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-left, 0px));
-  padding-right: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-right, 0px));
+  padding-left: var(--page-gutter-left);
+  padding-right: var(--page-gutter-right);
+}
+
+@media (width < 40rem) {
+  .hero-frame {
+    margin-left: calc(-1 * var(--page-gutter-left));
+    margin-right: calc(-1 * var(--page-gutter-right));
+  }
 }
 
 .tap-control {
@@ -48,11 +58,27 @@ body {
   outline-offset: 3px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .availability-link,
+  .carousel-arrow {
+    transition: scale 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .availability-link:active,
+  .carousel-arrow:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+.carousel-arrow:focus-visible {
+  outline-color: white;
+  box-shadow: 0 0 0 3px var(--color-ink);
+}
+
 .availability-link:active {
   background: var(--color-ink);
 }
 
-.room-picker:active,
 .carousel-arrow:active:not(:disabled) {
   background: var(--color-tide);
   color: var(--color-ink);
@@ -63,7 +89,6 @@ body {
     background: var(--color-ink);
   }
 
-  .room-picker[aria-current="false"]:hover,
   .carousel-arrow:hover:not(:disabled) {
     background: var(--color-tide);
   }

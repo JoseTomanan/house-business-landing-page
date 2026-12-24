@@ -79,13 +79,13 @@ function Carousel({
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === "ArrowLeft") {
         event.preventDefault()
-        scrollPrev()
+        api?.scrollPrev(true)
       } else if (event.key === "ArrowRight") {
         event.preventDefault()
-        scrollNext()
+        api?.scrollNext(true)
       }
     },
-    [scrollPrev, scrollNext]
+    [api]
   )
 
   React.useEffect(() => {
