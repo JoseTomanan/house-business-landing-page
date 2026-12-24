@@ -1,3 +1,5 @@
+export const HOUSE_ADDRESS = "McArthur Highway, Maticmatic, Sta. Barbara, Pangasinan";
+
 // The property's direct Messenger conversation URL.
 export const MESSENGER_URL = "https://m.me/61590914303495";
 
