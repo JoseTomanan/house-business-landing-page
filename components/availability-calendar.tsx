@@ -38,6 +38,9 @@ const dayStyles = {
   "Availability unknown": { color: "bg-slate-50 text-slate-600", mark: "?" },
 };
 
+const roomStatusClassName =
+  "inline-flex min-h-10 items-center rounded-full px-2 text-sm font-semibold";
+
 const roomStyles = {
   Booked: "bg-blue-200 text-blue-950",
   Unavailable: "bg-red-200 text-red-950",
@@ -303,7 +306,7 @@ export function AvailabilityCalendar() {
                                       type="button"
                                       aria-label={`Available for Room ${room}`}
                                       aria-haspopup="dialog"
-                                      className="tap-control min-h-10 cursor-pointer rounded-full bg-lagoon px-4 text-sm font-semibold text-white hover:bg-ink"
+                                      className={roomStatusClassName + " tap-control cursor-pointer bg-lagoon text-white hover:bg-ink"}
                                       onClick={() => {
                                         cancelHover();
                                         pressedDate.current = null;
@@ -314,7 +317,7 @@ export function AvailabilityCalendar() {
                                       Available
                                     </button>
                                   ) : (
-                                    <span className={"rounded-md border border-line px-2 py-0.5 text-xs font-medium " + roomStyles[roomStatus]}>
+                                    <span className={roomStatusClassName + " " + roomStyles[roomStatus]}>
                                       {roomStatus}
                                     </span>
                                   )}
