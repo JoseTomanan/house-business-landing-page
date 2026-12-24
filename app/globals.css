@@ -96,6 +96,17 @@ body {
   }
 }
 
+.room-gallery {
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.room-photo.tap-control:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+
 .tap-control.calendar-day:focus-visible,
 .calendar-day[aria-expanded="true"],
 .calendar-day:active {

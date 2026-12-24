@@ -77,6 +77,9 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // A dialog rendered through a portal can host its own carousel.
+      if (!event.currentTarget.contains(event.target as Node)) return
+
       if (event.key === "ArrowLeft") {
         event.preventDefault()
         api?.scrollPrev(true)
