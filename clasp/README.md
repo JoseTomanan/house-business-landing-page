@@ -1,6 +1,6 @@
 # Google Apps Script availability web app
 
-The web app reads evaluated values from `MASTER!A1:F` in the public workbook using the Advanced Sheets service with the `spreadsheets.readonly` scope. The landing page shows sample data until issue #6 connects it to this endpoint.
+The web app reads evaluated values from `MASTER!A1:F` in the public workbook using the Advanced Sheets service with the `spreadsheets.readonly` scope. When the calendar enters view, the landing page requests /api/availability once. The Next.js route fetches the deployed web app, validates its response, and returns only the calendar window and room statuses. Month changes reuse that result.
 
 ## Prepare the public workbook
 
@@ -48,4 +48,4 @@ A read failure or invalid header, date, duplicate date, or status returns `{"err
 
 1. Open the production `/exec` URL signed out or fetch it with `curl --fail --location "YOUR_EXEC_URL"`. Confirm it returns JSON with 90 consecutive dates, today's Manila date first, and only dates and Room statuses.
 2. With Management, choose an approved in-window source Room Night and confirm a representative status change in the private log. Wait for formula recalculation and verify that the new value reaches the corresponding cell in public `MASTER` and the same date and Room in `/exec`. If using a test status, restore the original availability and verify it propagates.
-3. Share the `/exec` URL and the verified contract with the issue #6 integrator.
+3. If the deployment URL changes, update the feed URL in `app/api/availability/route.ts` and verify the calendar against the signed-out feed.

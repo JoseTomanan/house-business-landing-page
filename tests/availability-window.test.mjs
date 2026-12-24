@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getAvailabilityWindow, getDayAvailability, getMonthDates } from "../lib/availability.ts";
+import { getAvailabilityWindow, getDayAvailability, getMonthDates, parseAvailability } from "../lib/availability.ts";
 
 test("the property's window rolls at midnight in Manila", () => {
   const beforeMidnight = getAvailabilityWindow(new Date("2026-01-31T15:59:59.999Z"));
@@ -41,4 +41,27 @@ test("day availability distinguishes standard rooms, the big room, and missing s
   assert.equal(getDayAvailability({ ...closed, 5: null }), "Availability unknown");
   assert.equal(getDayAvailability({ ...closed, 4: undefined, 5: "Available" }), "Availability unknown");
   assert.equal(getDayAvailability(), "Availability unknown");
+});
+
+test("the calendar keeps only published room statuses and treats gaps as unknown", () => {
+  const nights = ["2026-12-24", "2026-12-25"];
+  const rooms = { 1: "Available", 2: "Booked", 3: "Unavailable", 4: null, extra: "ignored" };
+  const result = parseAvailability({ dates: [{ date: nights[0], rooms }] }, nights);
+  assert.deepEqual(result, { "2026-12-24": { 1: "Available", 2: "Booked", 3: "Unavailable" } });
+  assert.equal(getDayAvailability(result[nights[1]]), "Availability unknown");
+});
+
+test("the calendar rejects failed, malformed, duplicate and out-of-window data", () => {
+  const night = "2026-12-24";
+  const entry = { date: night, rooms: { 1: "Booked" } };
+  for (const feed of [
+    { error: "Availability unavailable." },
+    { dates: [] },
+    { dates: [entry, entry] },
+    { dates: [{ date: night, rooms: { 1: "Pending" } }] },
+    { dates: [{ date: night, rooms: null }] },
+    { dates: [{ ...entry, date: "2026-12-23" }] },
+  ]) {
+    assert.throws(() => parseAvailability(feed, [night]));
+  }
 });

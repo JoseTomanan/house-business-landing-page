@@ -53,7 +53,55 @@ type CalendarProps = {
 
 type OpenDay = { date: string; mode: "hover" | "press" };
 
-export function AvailabilityCalendar({ window: { start, end, months }, availability }: CalendarProps) {
+export function AvailabilityCalendar() {
+  const container = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<CalendarProps | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (failed || !container.current) return;
+    const controller = new AbortController();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      fetch("/api/availability", { signal: controller.signal, cache: "no-store" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Availability request failed");
+          return response.json();
+        })
+        .then(setData)
+        .catch(() => {
+          if (!controller.signal.aborted) setFailed(true);
+        });
+    });
+    observer.observe(container.current);
+    return () => {
+      observer.disconnect();
+      controller.abort();
+    };
+  }, [failed]);
+
+  if (data) return <MonthCalendar {...data} />;
+
+  return (
+    <div ref={container} role="status" className="mt-5 min-h-80 text-sm text-muted-ink">
+      {failed ? (
+        <>
+          <p>Availability couldn’t load.</p>
+          <button
+            type="button"
+            className="tap-control mt-3 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white"
+            onClick={() => setFailed(false)}
+          >
+            Try again
+          </button>
+        </>
+      ) : "Loading availability…"}
+    </div>
+  );
+}
+
+function MonthCalendar({ window: { start, end, months }, availability }: CalendarProps) {
   const [monthIndex, setMonthIndex] = useState(0);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -66,29 +66,29 @@ export function getMonthDates(month: string) {
   return dates;
 }
 
-export function getSampleAvailability(nights: string[]): AvailabilityByDate {
-  return Object.fromEntries(nights.map((night, index) => {
-    // Include all aggregate states in a typical month of sample data.
-    if (index % 11 === 2) {
-      return [night, { "1": "Booked", "2": "Booked", "3": "Unavailable", "4": "Booked", "5": "Available" }];
-    }
-    if (index % 11 === 3) {
-      return [night, { "1": "Booked", "2": "Unavailable", "3": "Booked", "4": "Booked", "5": "Booked" }];
-    }
-    if (index % 11 === 4) {
-      return [night, { "1": "Booked", "2": "Unavailable", "3": "Booked", "5": "Booked" }];
+export function parseAvailability(feed: unknown, nights: string[]): AvailabilityByDate {
+  if (!feed || typeof feed !== "object" || !("dates" in feed) || !Array.isArray(feed.dates)
+      || "error" in feed || feed.dates.length === 0) {
+    throw new Error("Invalid availability feed");
+  }
+
+  const availability: AvailabilityByDate = {};
+  for (const entry of feed.dates) {
+    if (!entry || !nights.includes(entry.date) || Object.hasOwn(availability, entry.date)
+        || !entry.rooms || typeof entry.rooms !== "object" || Array.isArray(entry.rooms)) {
+      throw new Error("Invalid availability date or rooms");
     }
 
     const rooms: AvailabilityByDate[string] = {};
-    ROOM_NUMBERS.forEach((room, roomIndex) => {
-      const position = (index + roomIndex * 5) % 19;
-      if (position === 7) return;
-
-      let status: Status = "Available";
-      if (position >= 2 && position <= 5) status = "Booked";
-      if (position === 12 || position === 13) status = "Unavailable";
+    for (const room of ROOM_NUMBERS) {
+      const status = entry.rooms[room];
+      if (status == null) continue;
+      if (status !== "Available" && status !== "Booked" && status !== "Unavailable") {
+        throw new Error("Invalid room status");
+      }
       rooms[room] = status;
-    });
-    return [night, rooms];
-  }));
+    }
+    availability[entry.date] = rooms;
+  }
+  return availability;
 }
