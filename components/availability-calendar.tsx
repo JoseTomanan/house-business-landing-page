@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { BookingInquiryDialog } from "@/components/booking-inquiry-dialog";
@@ -44,7 +44,7 @@ const roomStatusClassName =
 // Extend the tap target into the 24px row gap without enlarging the visible button.
 const bookNowClassName =
   roomStatusClassName +
-  " tap-control relative cursor-pointer bg-lagoon text-white hover:bg-ink active:bg-ink" +
+  " tap-control relative cursor-pointer gap-1 bg-lagoon text-white hover:bg-ink active:bg-ink" +
   " pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3";
 
 const roomStyles = {
@@ -308,7 +308,7 @@ export function AvailabilityCalendar() {
                           ref={panelRef}
                           sideOffset={4}
                           collisionPadding={12}
-                          className="z-50 w-64 max-w-[var(--radix-popover-content-available-width)] rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg"
+                          className="z-50 w-68 max-w-[var(--radix-popover-content-available-width)] rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg"
                           onOpenAutoFocus={(event) => {
                             if (openDay?.mode === "hover") event.preventDefault();
                           }}
@@ -340,6 +340,7 @@ export function AvailabilityCalendar() {
                                         setInquiry({ date, room });
                                       }}
                                     >
+                                      <Pencil size={14} aria-hidden="true" />
                                       Book now
                                     </button>
                                   ) : (
