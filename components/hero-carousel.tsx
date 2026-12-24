@@ -94,7 +94,7 @@ export function HeroCarousel() {
         >
           {photos.map(({ src, alt }, index) => (
             <div key={src.src}>
-              <div className="relative mx-1 h-(--hero-height)">
+              <div className="hero-photo relative mx-1 h-(--hero-height)">
                 <Image
                   src={src}
                   alt={alt}

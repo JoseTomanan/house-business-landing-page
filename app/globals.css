@@ -65,9 +65,17 @@ body {
   }
 }
 
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, clamp(20rem, 28vw, 24rem));
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));
+}
+
 .hero-caption {
   padding-block: 5rem clamp(1.25rem, 3vw, 3rem);
-  background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));
   text-shadow: 0 1px 5px rgb(0 0 0 / 80%);
 }
 
