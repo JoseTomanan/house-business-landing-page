@@ -12,17 +12,21 @@ test("the property's window rolls at midnight in Manila", () => {
   assert.equal(afterMidnight.months[0], "2026-02");
 });
 
-test("the window contains 90 nights inclusive and only months it intersects", () => {
+test("the window contains 365 nights inclusive and only months it intersects", () => {
   const { nights, start, end, months } = getAvailabilityWindow(new Date("2024-01-30T16:00:00Z"));
 
   assert.equal(start, "2024-01-31");
-  assert.equal(end, "2024-04-29");
-  assert.equal(nights.length, 90);
-  assert.equal(new Set(nights).size, 90);
+  assert.equal(end, "2025-01-29");
+  assert.equal(nights.length, 365);
+  assert.equal(new Set(nights).size, 365);
   assert.deepEqual(nights.slice(0, 2), ["2024-01-31", "2024-02-01"]);
-  assert.deepEqual(nights.slice(-2), ["2024-04-28", "2024-04-29"]);
+  assert.deepEqual(nights.slice(-2), ["2025-01-28", "2025-01-29"]);
   assert.ok(nights.includes("2024-02-29"));
-  assert.deepEqual(months, ["2024-01", "2024-02", "2024-03", "2024-04"]);
+  assert.deepEqual(months, [
+    "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06",
+    "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12",
+    "2025-01",
+  ]);
 });
 
 test("the grid retains every calendar date in a partially covered month", () => {

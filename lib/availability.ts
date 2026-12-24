@@ -1,4 +1,4 @@
-const WINDOW_NIGHTS = 90;
+const WINDOW_NIGHTS = 365;
 
 export const ROOM_NUMBERS = ["1", "2", "3", "4", "5"] as const;
 export const BIG_ROOM_NUMBER = "5";

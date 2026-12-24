@@ -1,5 +1,5 @@
 const PROPERTY_TIME_ZONE = 'Asia/Manila';
-const WINDOW_NIGHTS = 90;
+const WINDOW_NIGHTS = 365;
 const ROOM_NUMBERS = ['1', '2', '3', '4', '5'];
 const MASTER_HEADER = ['Date', ...ROOM_NUMBERS];
 const STATUSES = new Set(['Available', 'Booked', 'Unavailable']);
