@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { BookingInquiryDialog } from "@/components/booking-inquiry-dialog";
@@ -149,16 +149,36 @@ export function AvailabilityCalendar() {
   return (
     <div ref={container} className="relative mt-5">
       <div className="flex items-center justify-between gap-2">
-        <h3
-          id="availability-month"
-          aria-live="polite"
-          aria-atomic="true"
-          className="flex min-h-lh flex-1 items-center font-semibold tracking-tight min-[360px]:text-xl sm:text-2xl"
-        >
-          {firstDay ? monthFormatter.format(firstDay) : (
-            <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line motion-safe:animate-pulse" />
+        <div className="relative flex min-h-11 items-center gap-1 rounded-md has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagoon has-[:active]:bg-tide">
+          <h3
+            id="availability-month"
+            aria-live="polite"
+            aria-atomic="true"
+            className="flex min-h-lh flex-1 items-center font-semibold tracking-tight min-[360px]:text-xl sm:text-2xl"
+          >
+            {firstDay ? monthFormatter.format(firstDay) : (
+              <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line motion-safe:animate-pulse" />
+            )}
+          </h3>
+          {months.length > 1 && (
+            <>
+              <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-lagoon" />
+              <select
+                aria-label="Choose month"
+                aria-controls="availability-table"
+                className="tap-control absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0"
+                value={monthIndex}
+                onChange={(event) => changeMonth(Number(event.target.value))}
+              >
+                {months.map((month, index) => (
+                  <option key={month} value={index} hidden={index === 0} disabled={index === 0}>
+                    {monthFormatter.format(dateFromKey(month + "-01"))}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
-        </h3>
+        </div>
         <div className="flex gap-2">
           <button
             type="button"
