@@ -1,6 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import { Expand, X } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
+import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import {
   Carousel,
@@ -11,19 +13,19 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { ROOM_5_NIGHTLY_RATE, SHARED_NIGHTLY_RATE } from "@/constants";
-import room1 from "@/app/room-photos/room-1.webp";
-import room2 from "@/app/room-photos/room-2.webp";
-import room3 from "@/app/room-photos/room-3.webp";
-import room4 from "@/app/room-photos/room-4.webp";
-import room5 from "@/app/room-photos/room-5.webp";
 
-const rooms = [
-  { number: 1, photo: room1, nightlyRate: SHARED_NIGHTLY_RATE },
-  { number: 2, photo: room2, nightlyRate: SHARED_NIGHTLY_RATE },
-  { number: 3, photo: room3, nightlyRate: SHARED_NIGHTLY_RATE },
-  { number: 4, photo: room4, nightlyRate: SHARED_NIGHTLY_RATE },
-  { number: 5, photo: room5, nightlyRate: ROOM_5_NIGHTLY_RATE },
-];
+const images = import.meta.glob<StaticImageData>("../app/room-photos/room-*.webp", {
+  eager: true,
+  import: "default",
+});
+
+const rooms = [1, 2, 3, 4, 5].map((number) => ({
+  number,
+  photos: ["", "a", "b", "c"]
+    .map((suffix) => images[`../app/room-photos/room-${number}${suffix}.webp`])
+    .filter(Boolean),
+  nightlyRate: number === 5 ? ROOM_5_NIGHTLY_RATE : SHARED_NIGHTLY_RATE,
+}));
 
 const peso = new Intl.NumberFormat("en-PH", {
   style: "currency",
@@ -37,11 +39,14 @@ const arrowClass =
 
 const rotationDelay = 6500;
 
-export function RoomCarousel() {
-  const carouselRef = useRef<HTMLDivElement>(null);
+const carouselOptions = {
+  loop: true,
+  breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+};
+
+function useCarouselSelection() {
   const [api, setApi] = useState<CarouselApi>();
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [autoplay, setAutoplay] = useState(true);
 
   useEffect(() => {
     if (!api) return;
@@ -52,10 +57,82 @@ export function RoomCarousel() {
 
     updateSelection(api);
     api.on("select", updateSelection).on("reInit", updateSelection);
-    api.on("pointerDown", stopAutoplay);
-
     return () => {
       api.off("select", updateSelection).off("reInit", updateSelection);
+    };
+  }, [api]);
+
+  return { api, setApi, selectedIndex };
+}
+
+function RoomGallery({ number, photos }: (typeof rooms)[number]) {
+  const { setApi, selectedIndex } = useCarouselSelection();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  return (
+    <Dialog.Portal>
+      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/90" />
+      <Dialog.Content
+        aria-describedby={undefined}
+        onClick={(event) => {
+          if (event.target instanceof Element && !event.target.closest("img, button")) {
+            closeRef.current?.click();
+          }
+        }}
+        className="room-gallery fixed inset-x-0 top-0 z-50 mx-auto flex h-dvh max-w-6xl flex-col justify-center text-white"
+      >
+        <Carousel
+          aria-label={`Room ${number} photos`}
+          opts={carouselOptions}
+          setApi={setApi}
+          className="grid h-full max-h-[60rem] grid-rows-[auto_minmax(0,1fr)_auto]"
+        >
+          <div className="flex items-center justify-between py-2">
+            <Dialog.Title className="font-display text-3xl">Room {number}</Dialog.Title>
+            <Dialog.Close ref={closeRef} aria-label="Close photos" className={`${arrowClass} grid place-items-center`}>
+              <X className="size-5" />
+            </Dialog.Close>
+          </div>
+          <CarouselContent className="ml-0 h-full touch-[pan-y_pinch-zoom]">
+            {photos.map((photo, index) => (
+              <CarouselItem
+                key={photo.src}
+                aria-hidden={index !== selectedIndex}
+                className="grid place-items-center pl-0 [container-type:size]"
+              >
+                <Image
+                  src={photo}
+                  alt={`Room ${number}, photo ${index + 1} of ${photos.length}`}
+                  sizes="(min-width: 72rem) 70rem, 100vw"
+                  className="h-auto"
+                  style={{ width: `min(100%, ${100 * photo.width / photo.height}cqh)` }}
+                  draggable={false}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          {photos.length > 1 && (
+            <div className="flex items-center justify-center gap-6 py-2">
+              <CarouselPrevious className={arrowClass} aria-label="Previous photo" />
+              <span role="status" className="text-sm tabular-nums">{selectedIndex + 1} / {photos.length}</span>
+              <CarouselNext className={arrowClass} aria-label="Next photo" />
+            </div>
+          )}
+        </Carousel>
+      </Dialog.Content>
+    </Dialog.Portal>
+  );
+}
+
+export function RoomCarousel() {
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const { api, setApi, selectedIndex } = useCarouselSelection();
+  const [autoplay, setAutoplay] = useState(true);
+
+  useEffect(() => {
+    if (!api) return;
+    api.on("pointerDown", stopAutoplay);
+    return () => {
       api.off("pointerDown", stopAutoplay);
     };
   }, [api]);
@@ -86,30 +163,38 @@ export function RoomCarousel() {
       ref={carouselRef}
       aria-label="Browse rooms"
       className="min-w-0"
-      opts={{ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } }}
+      opts={carouselOptions}
       setApi={setApi}
       onFocusCapture={stopAutoplay}
     >
       <div className="group/rooms relative isolate overflow-hidden rounded-2xl">
         <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
-          {rooms.map(({ number, photo }, index) => (
+          {rooms.map((room, index) => (
             <CarouselItem
-              key={number}
-              aria-label={`Room ${number}`}
+              key={room.number}
+              aria-label={`Room ${room.number}`}
               aria-hidden={index !== selectedIndex}
               className="pl-0"
             >
-              <div className="relative aspect-[4/3] bg-ink">
-                <Image
-                  src={photo}
-                  alt={`Illustrative placeholder for Room ${number}`}
-                  fill
-                  sizes="(min-width: 83rem) 48rem, (min-width: 48rem) 60vw, 90vw"
-                  className="object-cover"
-                  draggable={false}
-                />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 to-transparent to-30%" />
-              </div>
+              <Dialog.Root onOpenChange={stopAutoplay}>
+                <Dialog.Trigger
+                  aria-label={`View Room ${room.number} photos`}
+                  tabIndex={index === selectedIndex ? 0 : -1}
+                  className="room-photo tap-control relative block aspect-[4/3] w-full cursor-zoom-in bg-ink active:brightness-90"
+                >
+                  <Image
+                    src={room.photos[0]}
+                    alt=""
+                    fill
+                    sizes="(min-width: 83rem) 48rem, (min-width: 48rem) 60vw, 90vw"
+                    className="object-cover"
+                    draggable={false}
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 to-transparent to-30%" />
+                  <Expand aria-hidden="true" className="absolute top-4 left-4 size-5 text-white drop-shadow-md sm:top-6 sm:left-6" />
+                </Dialog.Trigger>
+                <RoomGallery {...room} />
+              </Dialog.Root>
             </CarouselItem>
           ))}
         </CarouselContent>

@@ -5,6 +5,7 @@ export const BIG_ROOM_NUMBER = "5";
 
 type RoomNumber = (typeof ROOM_NUMBERS)[number];
 type Status = "Available" | "Booked" | "Unavailable";
+export type RoomNight = { date: string; room: RoomNumber };
 export type AvailabilityByDate = Record<string, Partial<Record<RoomNumber, Status>>>;
 
 export function getDayAvailability(rooms: AvailabilityByDate[string] = {}) {

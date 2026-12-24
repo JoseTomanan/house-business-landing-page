@@ -69,6 +69,19 @@ export default function Home() {
               Availability
             </h2>
             <AvailabilityCalendar />
+            <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between">
+              <p className="text-sm leading-relaxed sm:text-base">
+                Send your room number, check-in date, and checkout date.
+                <br />
+                Management confirms availability in Messenger.
+              </p>
+              <Button asChild className="tap-control min-h-12 rounded-full bg-lagoon text-white hover:bg-ink sm:self-start sm:px-6 lg:self-center">
+                <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="size-5" aria-hidden="true" />
+                  Message us on Facebook
+                </a>
+              </Button>
+            </div>
             <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted-ink">
               Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
               local time.
