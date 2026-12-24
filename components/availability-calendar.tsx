@@ -39,12 +39,18 @@ const dayStyles = {
 };
 
 const roomStatusClassName =
-  "inline-flex min-h-10 items-center rounded-full px-2 text-sm font-semibold";
+  "inline-flex items-center rounded-full px-2 text-sm font-semibold";
+
+// Extend the tap target into the 24px row gap without enlarging the visible button.
+const bookNowClassName =
+  roomStatusClassName +
+  " tap-control relative cursor-pointer bg-lagoon text-white hover:bg-ink active:bg-ink" +
+  " pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3";
 
 const roomStyles = {
-  Booked: "bg-blue-200 text-blue-950",
-  Unavailable: "bg-red-200 text-red-950",
-  "Availability unknown": "bg-slate-100 text-slate-700",
+  Booked: "border border-dashed border-blue-400 text-blue-950",
+  Unavailable: "min-h-10 bg-red-200 text-red-950",
+  "Availability unknown": "min-h-10 bg-slate-100 text-slate-700",
 };
 
 const arrowClassName =
@@ -315,7 +321,7 @@ export function AvailabilityCalendar() {
                           onPointerLeave={(event) => hideOnLeave(event.pointerType)}
                         >
                           <h4 id={panelId + "-heading"} className="mb-2 font-semibold">{fullDate}</h4>
-                          <ul className="space-y-1.5">
+                          <ul className="space-y-1.5 pointer-coarse:space-y-6">
                             {ROOM_NUMBERS.map((room) => {
                               const roomStatus = rooms?.[room] ?? "Availability unknown";
                               return (
@@ -324,9 +330,9 @@ export function AvailabilityCalendar() {
                                   {roomStatus === "Available" ? (
                                     <button
                                       type="button"
-                                      aria-label={`Available for Room ${room}`}
+                                      aria-label={`Book now for Room ${room}`}
                                       aria-haspopup="dialog"
-                                      className={roomStatusClassName + " tap-control cursor-pointer bg-lagoon text-white hover:bg-ink"}
+                                      className={bookNowClassName}
                                       onClick={() => {
                                         cancelHover();
                                         pressedDate.current = null;
@@ -334,7 +340,7 @@ export function AvailabilityCalendar() {
                                         setInquiry({ date, room });
                                       }}
                                     >
-                                      Available
+                                      Book now
                                     </button>
                                   ) : (
                                     <span className={roomStatusClassName + " " + roomStyles[roomStatus]}>
