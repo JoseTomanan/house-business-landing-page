@@ -1,0 +1,59 @@
+import { ArrowDown, House, MapPin } from "lucide-react";
+import { RoomCarousel } from "@/components/room-carousel";
+
+export default function Home() {
+  return (
+    <div className="page-shell">
+      <header className="flex items-center gap-3 border-b border-line py-2">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tide text-lagoon sm:size-9">
+          <House size={18} strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <span className="text-sm font-semibold tracking-wide">Tomanan Transient House</span>
+      </header>
+
+      <main>
+        <div className="py-5 sm:py-8 lg:py-10">
+          <div className="hero-frame">
+            <RoomCarousel>
+              <h1 className="font-display text-[clamp(2rem,9vw,3.25rem)] leading-[0.92] tracking-[-0.015em] sm:text-[clamp(3.25rem,6.5vw,6rem)]">
+                Tomanan <span className="block">Transient House</span>
+              </h1>
+            </RoomCarousel>
+          </div>
+          <p className="mt-3 text-sm text-muted-ink">Placeholder photos and nightly rates.</p>
+
+          <div className="mt-5 grid items-center gap-5 sm:mt-6 sm:grid-cols-[1fr_auto] sm:gap-8">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-medium text-muted-ink sm:text-base">
+                <MapPin className="size-4 shrink-0 text-lagoon" aria-hidden="true" />
+                Sta Barbara, Pangasinan, Philippines
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-ink sm:text-base">
+                Browse five rooms for short stays and compare nightly rates.
+              </p>
+            </div>
+            <a
+              href="#availability"
+              className="availability-link tap-control inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-lagoon px-6 py-4 text-lg font-semibold text-white sm:w-fit sm:px-8"
+            >
+              Check availability
+              <ArrowDown className="size-5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <section
+          id="availability"
+          aria-labelledby="availability-heading"
+          tabIndex={-1}
+          className="mb-8 scroll-mt-4 rounded-2xl bg-tide px-5 py-7 sm:mb-12 sm:px-9 sm:py-9"
+        >
+          <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
+            Availability
+          </h2>
+          <p className="mt-2 text-base text-muted-ink">The availability calendar is coming soon.</p>
+        </section>
+      </main>
+    </div>
+  );
+}
