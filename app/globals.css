@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+@theme {
+  --color-paper: #f1f5f4;
+  --color-ink: #172c30;
+  --color-muted-ink: #456069;
+  --color-lagoon: #215864;
+  --color-tide: #dbe9e9;
+  --color-line: #bfcece;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+}
+
+@theme inline {
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+}
+
+.page-shell {
+  max-width: 83rem;
+  margin-inline: auto;
+  padding-left: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-right, 0px));
+}
+
+.tap-control {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tap-control:focus-visible {
+  outline: 2px solid var(--color-lagoon);
+  outline-offset: 3px;
+}
+
+.availability-link:active {
+  background: var(--color-ink);
+}
+
+.room-picker:active,
+.carousel-arrow:active:not(:disabled) {
+  background: var(--color-tide);
+  color: var(--color-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .availability-link:hover {
+    background: var(--color-ink);
+  }
+
+  .room-picker[aria-current="false"]:hover,
+  .carousel-arrow:hover:not(:disabled) {
+    background: var(--color-tide);
+  }
+}
