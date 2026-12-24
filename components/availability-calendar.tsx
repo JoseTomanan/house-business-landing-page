@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Popover } from "radix-ui";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Dialog, Popover } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
+import { MESSENGER_URL } from "@/constants";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BIG_ROOM_NUMBER,
@@ -37,7 +38,6 @@ const dayStyles = {
 };
 
 const roomStyles = {
-  Available: "bg-white text-ink",
   Booked: "bg-blue-200 text-blue-950",
   Unavailable: "bg-red-200 text-red-950",
   "Availability unknown": "bg-slate-100 text-slate-700",
@@ -104,6 +104,7 @@ export function AvailabilityCalendar() {
 function MonthCalendar({ window: { start, end, months }, availability }: CalendarProps) {
   const [monthIndex, setMonthIndex] = useState(0);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
+  const [inquiry, setInquiry] = useState<{ date: string; room: string } | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedDate = useRef<string>(null);
@@ -127,7 +128,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
   }
 
   function showOnHover(date: string, pointerType: string) {
-    if (pointerType !== "mouse" || openDay?.mode === "press") return;
+    if (pointerType !== "mouse" || inquiry || openDay?.mode === "press") return;
     cancelHover();
     if (openDay?.date === date) return;
 
@@ -189,7 +190,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
         </div>
       </div>
 
-      <p className="mt-2 mb-3 text-sm text-muted-ink">Select a date to see each room’s status.</p>
+      <p className="mt-2 mb-3 text-sm text-muted-ink">Select a date, then choose an available room to inquire.</p>
 
       <Table
         id="availability-table"
@@ -249,6 +250,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
                       <Popover.Trigger asChild>
                         <button
                           type="button"
+                          id={"day-" + date}
                           aria-label={fullDate + ", " + status}
                           aria-current={isToday ? "date" : undefined}
                           className={"calendar-day tap-control grid min-h-11 w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold sm:min-h-16 " + style.color}
@@ -294,9 +296,26 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
                               return (
                                 <li key={room} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                   <span>{room === BIG_ROOM_NUMBER ? "Room 5 (big room)" : "Room " + room}</span>
-                                  <span className={"rounded-md border border-line px-2 py-0.5 text-xs font-medium " + roomStyles[roomStatus]}>
-                                    {roomStatus}
-                                  </span>
+                                  {roomStatus === "Available" ? (
+                                    <button
+                                      type="button"
+                                      aria-label={`Available for Room ${room}`}
+                                      aria-haspopup="dialog"
+                                      className="tap-control min-h-10 cursor-pointer rounded-full bg-lagoon px-4 text-sm font-semibold text-white hover:bg-ink"
+                                      onClick={() => {
+                                        cancelHover();
+                                        pressedDate.current = null;
+                                        setOpenDay(null);
+                                        setInquiry({ date, room });
+                                      }}
+                                    >
+                                      Available
+                                    </button>
+                                  ) : (
+                                    <span className={"rounded-md border border-line px-2 py-0.5 text-xs font-medium " + roomStyles[roomStatus]}>
+                                      {roomStatus}
+                                    </span>
+                                  )}
                                 </li>
                               );
                             })}
@@ -325,6 +344,77 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
           </li>
         ))}
       </ul>
+
+      {inquiry && (
+        <BookingInquiryDialog
+          {...inquiry}
+          onDismiss={() => setInquiry(null)}
+        />
+      )}
     </div>
+  );
+}
+
+type BookingInquiryProps = { date: string; room: string; onDismiss: () => void };
+
+function BookingInquiryDialog({ date, room, onDismiss }: BookingInquiryProps) {
+  const [feedback, setFeedback] = useState("");
+  const message = `Greetings! I want to book Room ${room} for date ${date}.`;
+  const destination = new URL(MESSENGER_URL);
+  destination.searchParams.set("text", message);
+
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(message);
+      setFeedback("Copied! Paste the message in Messenger if the chat opens blank.");
+    } catch {
+      setFeedback("Select and copy the message above, then paste it in Messenger.");
+    }
+  }
+
+  return (
+    <Dialog.Root defaultOpen onOpenChange={onDismiss}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Content
+          className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 text-ink shadow-xl"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            document.getElementById("day-" + date)?.focus();
+          }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <Dialog.Title className="text-xl font-semibold">Send booking inquiry to Messenger</Dialog.Title>
+            <Dialog.Close
+              aria-label="Close"
+              className="tap-control -mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-paper"
+            >
+              <X size={20} aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+          <Dialog.Description className="my-4 select-all rounded-xl bg-paper p-4">
+            {message}
+          </Dialog.Description>
+          <p role="status" className="mb-4 text-sm text-muted-ink">
+            {feedback || "If the chat opens blank, copy this message and paste it in Messenger."}
+          </p>
+          <button
+            type="button"
+            className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold hover:bg-paper"
+            onClick={copyMessage}
+          >
+            Copy message
+          </button>
+          <a
+            href={destination.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tap-control flex min-h-12 items-center justify-center rounded-full bg-lagoon px-4 font-semibold text-white hover:bg-ink"
+          >
+            Open Messenger
+          </a>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
