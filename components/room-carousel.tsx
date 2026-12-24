@@ -90,12 +90,12 @@ export function RoomCarousel({ children }: { children: ReactNode }) {
       setApi={setApi}
       onFocusCapture={stopAutoplay}
     >
-      <div className="relative isolate overflow-hidden [--hero-inset:1rem] sm:[--hero-inset:1.75rem] lg:[--hero-inset:2.5rem]">
+      <div className="group/rooms relative isolate overflow-hidden [--hero-inset:1rem] sm:[--hero-inset:1.75rem] lg:[--hero-inset:2.5rem]">
         <div className="absolute bottom-(--hero-inset) left-(--hero-inset) z-10 w-[calc(100%-9rem)] text-white sm:w-[60%]">
           {children}
         </div>
         <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
-          {rooms.map(({ number, photo, nightlyRate }, index) => (
+          {rooms.map(({ number, photo }, index) => (
             <CarouselItem
               key={number}
               aria-label={`Room ${number}`}
@@ -113,19 +113,27 @@ export function RoomCarousel({ children }: { children: ReactNode }) {
                   draggable={false}
                 />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/60 via-30% to-transparent to-75%" />
-                <div className="absolute right-(--hero-inset) bottom-(--hero-inset) text-right text-white">
-                  <h2 className="font-display text-[1.75rem] leading-none sm:text-5xl">
-                    Room {number}
-                  </h2>
-                  <p className="mt-2 inline-flex items-baseline gap-1 rounded-full bg-paper px-2.5 py-1 text-xs whitespace-nowrap text-ink sm:px-3 sm:py-1.5 sm:text-sm">
-                    <span className="text-sm font-semibold tabular-nums sm:text-base">{peso.format(nightlyRate)}</span>
-                    {" / night"}
-                  </p>
-                </div>
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
+        <div className="pointer-events-none absolute right-(--hero-inset) bottom-(--hero-inset) grid text-right text-white">
+          {rooms.map(({ number, nightlyRate }, index) => (
+            <div
+              key={number}
+              aria-hidden={index !== selectedIndex}
+              className="col-start-1 row-start-1 opacity-100 aria-hidden:opacity-0 motion-safe:transition-opacity motion-safe:duration-180 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[.carousel-arrow:focus-visible]/rooms:transition-none"
+            >
+              <h2 className="font-display text-[1.75rem] leading-none sm:text-5xl">
+                Room {number}
+              </h2>
+              <p className="mt-2 inline-flex items-baseline gap-1 rounded-full bg-paper px-2.5 py-1 text-xs whitespace-nowrap text-ink sm:px-3 sm:py-1.5 sm:text-sm">
+                <span className="text-sm font-semibold tabular-nums sm:text-base">{peso.format(nightlyRate)}</span>
+                {" / night"}
+              </p>
+            </div>
+          ))}
+        </div>
         <div className="absolute top-3 right-[max(0.75rem,env(safe-area-inset-right,0px))] flex gap-2 sm:top-5 sm:right-5 lg:top-6 lg:right-6" onClick={stopAutoplay}>
           <CarouselPrevious className={arrowClass} aria-label="Previous room" />
           <CarouselNext className={arrowClass} aria-label="Next room" />
