@@ -70,7 +70,7 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-playing .slick-track {
+  .hero-slider .slick-track {
     animation: hero-scroll var(--loop-duration) linear infinite;
   }
 }
@@ -94,14 +94,6 @@ body {
   text-shadow: none;
 }
 
-.hero-control {
-  transition: none;
-}
-
-.hero-control:active {
-  background: rgb(255 255 255 / 24%);
-}
-
 .tap-control {
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -116,7 +108,6 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-link,
-  .hero-control,
   .carousel-arrow,
   .calendar-day,
   .calendar-arrow {
@@ -124,7 +115,6 @@ body {
   }
 
   .hero-link:active:not(:focus-visible),
-  .hero-control:active,
   .carousel-arrow:active:not(:disabled),
   .calendar-day:active,
   .calendar-arrow:active[aria-disabled="false"] {
@@ -151,7 +141,6 @@ body {
 }
 
 .hero-link:focus-visible,
-.hero-control:focus-visible,
 .carousel-arrow:focus-visible {
   outline-color: white;
   box-shadow: 0 0 0 3px var(--color-ink);
@@ -168,10 +157,6 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hero-control:hover {
-    background: rgb(255 255 255 / 16%);
-  }
-
   .carousel-arrow:hover:not(:disabled) {
     background: var(--color-tide);
   }
