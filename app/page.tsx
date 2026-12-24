@@ -1,7 +1,8 @@
-import { ArrowDown, House, MapPin } from "lucide-react";
+import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { RoomCarousel } from "@/components/room-carousel";
+import { MESSENGER_URL } from "@/constants";
 import house from "./hero/house.webp";
 import roofDeck from "./hero/roof-deck.webp";
 
@@ -33,6 +34,19 @@ export default function Home() {
                 <MapPin className="size-4 shrink-0" aria-hidden="true" />
                 Sta Barbara, Pangasinan, Philippines
               </p>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <a href="#availability" className="hero-link tap-control bg-tide text-ink hover:bg-white">
+                  Check availability
+                  <ArrowDown className="size-5" aria-hidden="true" />
+                </a>
+                <a
+                  href={MESSENGER_URL}
+                  className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink"
+                >
+                  <MessageCircle className="size-5" aria-hidden="true" />
+                  Contact us
+                </a>
+              </div>
             </div>
           </div>
           <div className="relative aspect-[4/3] bg-tide sm:aspect-auto">
@@ -49,20 +63,11 @@ export default function Home() {
 
         <div className="page-shell">
           <section aria-labelledby="rooms-heading" className="grid items-center gap-5 py-6 sm:gap-8 sm:py-8 md:grid-cols-[1fr_2fr] lg:gap-12 lg:py-10">
-            <div className="grid items-center gap-5 sm:grid-cols-[1fr_auto] md:grid-cols-1 md:gap-6">
-              <div>
-                <h2 id="rooms-heading" className="font-display text-4xl sm:text-5xl">Rooms</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-ink sm:text-base">
-                  Browse five rooms for short stays and compare nightly rates.
-                </p>
-              </div>
-              <a
-                href="#availability"
-                className="availability-link tap-control inline-flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-lagoon px-4 py-4 text-base font-semibold text-white sm:w-fit lg:gap-3 lg:px-8 lg:text-lg"
-              >
-                Check availability
-                <ArrowDown className="size-5" aria-hidden="true" />
-              </a>
+            <div>
+              <h2 id="rooms-heading" className="font-display text-4xl sm:text-5xl">Rooms</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-ink sm:text-base">
+                Browse five rooms for short stays and compare nightly rates.
+              </p>
             </div>
             <div>
               <RoomCarousel />

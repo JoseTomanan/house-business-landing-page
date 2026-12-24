@@ -60,6 +60,11 @@ body {
   }
 }
 
+.hero-link {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold max-[23rem]:w-full sm:max-md:px-2.5 lg:min-h-14 lg:px-6 lg:text-base;
+  text-shadow: none;
+}
+
 .tap-control {
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -73,14 +78,14 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .availability-link,
+  .hero-link,
   .carousel-arrow,
   .calendar-day,
   .calendar-arrow {
     transition: scale 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .availability-link:active,
+  .hero-link:active:not(:focus-visible),
   .carousel-arrow:active:not(:disabled),
   .calendar-day:active,
   .calendar-arrow:active[aria-disabled="false"] {
@@ -95,13 +100,10 @@ body {
   outline-offset: -3px;
 }
 
+.hero-link:focus-visible,
 .carousel-arrow:focus-visible {
   outline-color: white;
   box-shadow: 0 0 0 3px var(--color-ink);
-}
-
-.availability-link:active {
-  background: var(--color-ink);
 }
 
 .carousel-arrow:active:not(:disabled) {
@@ -115,10 +117,6 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .availability-link:hover {
-    background: var(--color-ink);
-  }
-
   .carousel-arrow:hover:not(:disabled) {
     background: var(--color-tide);
   }
