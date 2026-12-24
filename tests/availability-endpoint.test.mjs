@@ -53,8 +53,8 @@ test("GET exposes only normalized Room Nights from the configured public range",
     ["2024-01-31", "Booked", "", "Available", "Unavailable"],
     [],
     ["2024-02-02", "Available"],
-    ["2024-04-29", "", "Available"],
-    ["2024-04-30", "Unavailable"],
+    ["2025-01-29", "", "Available"],
+    ["2025-01-30", "Unavailable"],
   ]);
 
   assert.deepEqual(calls, [
@@ -63,14 +63,14 @@ test("GET exposes only normalized Room Nights from the configured public range",
     ["Asia/Manila", "yyyy-MM-dd"],
   ]);
   assert.deepEqual(Object.keys(body), ["dates"]);
-  assert.equal(body.dates.length, 90);
+  assert.equal(body.dates.length, 365);
   assert.deepEqual(body.dates[0], {
     date: "2024-01-31",
     rooms: { ...unknown, "1": "Booked", "3": "Available", "4": "Unavailable" },
   });
   assert.deepEqual(body.dates[1], { date: "2024-02-01", rooms: unknown });
   assert.deepEqual(body.dates.at(-1), {
-    date: "2024-04-29",
+    date: "2025-01-29",
     rooms: { ...unknown, "2": "Available" },
   });
 });

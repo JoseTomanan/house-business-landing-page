@@ -29,7 +29,7 @@ In the Apps Script editor, set `PUBLIC_SPREADSHEET_ID` in **Project Settings →
 
 ## Endpoint contract
 
-`GET /exec` responds with JSON containing 90 consecutive date rows, from today through 89 nights ahead inclusive in `Asia/Manila`. Each date has statuses for rooms `1` through `5`. A missing date or blank status yields `null` for the affected Room Nights, meaning **Availability unknown**. The endpoint skips fully blank rows and omits valid rows outside the window. A sample of one row in the response:
+`GET /exec` responds with JSON containing 365 consecutive date rows, from today through 364 nights ahead inclusive in `Asia/Manila`. Each date has statuses for rooms `1` through `5`. A missing date or blank status yields `null` for the affected Room Nights, meaning **Availability unknown**. The endpoint skips fully blank rows and omits valid rows outside the window. A sample of one row in the response:
 
 ```json
 {
@@ -46,6 +46,6 @@ A read failure or invalid header, date, duplicate date, or status returns `{"err
 
 ## Verify the cutover
 
-1. Open the production `/exec` URL signed out or fetch it with `curl --fail --location "YOUR_EXEC_URL"`. Confirm it returns JSON with 90 consecutive dates, today's Manila date first, and only dates and Room statuses.
+1. Open the production `/exec` URL signed out or fetch it with `curl --fail --location "YOUR_EXEC_URL"`. Confirm it returns JSON with 365 consecutive dates, today's Manila date first, and only dates and Room statuses.
 2. With Management, choose an approved in-window source Room Night and confirm a representative status change in the private log. Wait for formula recalculation and verify that the new value reaches the corresponding cell in public `MASTER` and the same date and Room in `/exec`. If using a test status, restore the original availability and verify it propagates.
 3. If the deployment URL changes, update the feed URL in `app/api/availability/route.ts` and verify the calendar against the signed-out feed.
