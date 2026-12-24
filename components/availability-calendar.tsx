@@ -39,13 +39,13 @@ const dayStyles = {
 };
 
 const roomStatusClassName =
-  "inline-flex items-center rounded-full px-2 text-sm font-semibold";
+  "inline-flex items-center rounded-full px-2 py-1 text-sm font-semibold";
 
-// Extend the tap target into the 24px row gap without enlarging the visible button.
+// Use half the row gap on each side so adjacent tap targets don't overlap.
 const bookNowClassName =
   roomStatusClassName +
   " tap-control relative cursor-pointer gap-1 bg-lagoon text-white hover:bg-ink active:bg-ink" +
-  " pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3";
+  " pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1";
 
 const roomStyles = {
   Booked: "border border-dashed border-blue-400 text-blue-950",
@@ -321,7 +321,7 @@ export function AvailabilityCalendar() {
                           onPointerLeave={(event) => hideOnLeave(event.pointerType)}
                         >
                           <h4 id={panelId + "-heading"} className="mb-2 font-semibold">{fullDate}</h4>
-                          <ul className="space-y-1.5 pointer-coarse:space-y-6">
+                          <ul className="space-y-1.5 pointer-coarse:space-y-2">
                             {ROOM_NUMBERS.map((room) => {
                               const roomStatus = rooms?.[room] ?? "Availability unknown";
                               return (
