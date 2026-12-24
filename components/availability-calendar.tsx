@@ -47,6 +47,10 @@ const roomStyles = {
 const arrowClassName =
   "calendar-arrow tap-control grid size-11 shrink-0 place-items-center rounded-full border border-line bg-white text-lagoon aria-disabled:opacity-40";
 
+// Reserve the maximum number of weeks, including while availability loads.
+const weeksPerMonth = 6;
+const dayHeight = "min-h-11 sm:min-h-16";
+
 type CalendarProps = {
   window: Pick<ReturnType<typeof getAvailabilityWindow>, "start" | "end" | "months">;
   availability: AvailabilityByDate;
@@ -62,6 +66,12 @@ export function AvailabilityCalendar() {
   const container = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<CalendarProps | null>(null);
   const [failed, setFailed] = useState(false);
+  const [monthIndex, setMonthIndex] = useState(0);
+  const [openDay, setOpenDay] = useState<OpenDay | null>(null);
+  const [inquiry, setInquiry] = useState<RoomNight | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const pressedDate = useRef<string>(null);
 
   useEffect(() => {
     if (failed || !container.current) return;
@@ -86,37 +96,10 @@ export function AvailabilityCalendar() {
     };
   }, [failed]);
 
-  if (data) return <MonthCalendar {...data} />;
-
-  return (
-    <div ref={container} role="status" className="mt-5 min-h-80 text-sm text-muted-ink">
-      {failed ? (
-        <>
-          <p>Availability couldn’t load.</p>
-          <button
-            type="button"
-            className="tap-control mt-3 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white"
-            onClick={() => setFailed(false)}
-          >
-            Try again
-          </button>
-        </>
-      ) : "Loading availability…"}
-    </div>
-  );
-}
-
-function MonthCalendar({ window: { start, end, months }, availability }: CalendarProps) {
-  const [monthIndex, setMonthIndex] = useState(0);
-  const [openDay, setOpenDay] = useState<OpenDay | null>(null);
-  const [inquiry, setInquiry] = useState<RoomNight | null>(null);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const pressedDate = useRef<string>(null);
-  const dates = getMonthDates(months[monthIndex]);
-  const firstDay = dateFromKey(dates[0]);
-  const monthLabel = monthFormatter.format(firstDay);
-  const leadingDays = firstDay.getUTCDay();
+  const months = data?.window.months ?? [];
+  const dates = data ? getMonthDates(months[monthIndex]) : [];
+  const firstDay = data ? dateFromKey(dates[0]) : null;
+  const leadingDays = firstDay?.getUTCDay() ?? 0;
   const weekCount = Math.ceil((leadingDays + dates.length) / 7);
   const canGoBack = monthIndex > 0;
   const canGoForward = monthIndex < months.length - 1;
@@ -161,15 +144,17 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
   }
 
   return (
-    <div className="mt-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div ref={container} className="relative mt-5">
+      <div className="flex items-center justify-between gap-2">
         <h3
           id="availability-month"
           aria-live="polite"
           aria-atomic="true"
-          className="text-xl font-semibold tracking-tight sm:text-2xl"
+          className="flex min-h-lh flex-1 items-center font-semibold tracking-tight min-[360px]:text-xl sm:text-2xl"
         >
-          {monthLabel}
+          {firstDay ? monthFormatter.format(firstDay) : (
+            <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line motion-safe:animate-pulse" />
+          )}
         </h3>
         <div className="flex gap-2">
           <button
@@ -178,6 +163,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
             aria-label="Previous month"
             aria-controls="availability-table"
             aria-disabled={!canGoBack}
+            disabled={!data}
             onClick={() => changeMonth(monthIndex - 1)}
           >
             <ChevronLeft size={20} aria-hidden="true" />
@@ -188,6 +174,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
             aria-label="Next month"
             aria-controls="availability-table"
             aria-disabled={!canGoForward}
+            disabled={!data}
             onClick={() => changeMonth(monthIndex + 1)}
           >
             <ChevronRight size={20} aria-hidden="true" />
@@ -199,6 +186,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
 
       <Table
         id="availability-table"
+        aria-hidden={!data}
         aria-labelledby="availability-month"
         className="table-fixed border-collapse tabular-nums"
         containerProps={{ className: "rounded-xl border border-line bg-paper" }}
@@ -214,21 +202,30 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: weekCount }, (_, week) => (
-            <TableRow key={week} className="border-b border-line last:border-b-0">
+          {Array.from({ length: weeksPerMonth }, (_, week) => (
+            <TableRow key={week} aria-hidden={week >= weekCount} className="border-b border-line last:border-b-0">
               {weekdays.map((weekday, dayIndex) => {
                 const date = dates[week * 7 + dayIndex - leadingDays];
-                const cellClassName = "h-11 border-r border-line p-0 text-center last:border-r-0 sm:h-16";
-                if (!date) return <TableCell key={weekday} className={cellClassName} />;
+                const cellClassName = "border-r border-line p-0 text-center last:border-r-0";
+                if (!data || !date) {
+                  return (
+                    <TableCell key={weekday} className={cellClassName}>
+                      <div className={dayHeight + " grid place-items-center"}>
+                        {!data && <span className="size-5 rounded-md bg-line motion-safe:animate-pulse" />}
+                      </div>
+                    </TableCell>
+                  );
+                }
 
                 const day = dateFromKey(date);
                 const dayNumber = day.getUTCDate();
                 const fullDate = dateFormatter.format(day);
+                const { start, end } = data.window;
                 const isToday = date === start;
                 if (date < start || date > end) {
                   return (
                     <TableCell key={weekday} className={cellClassName}>
-                      <time dateTime={date} className="text-muted-ink">
+                      <time dateTime={date} className={dayHeight + " grid place-items-center text-muted-ink"}>
                         <span aria-hidden="true">{dayNumber}</span>
                         <span className="sr-only">{fullDate}, outside the availability window</span>
                       </time>
@@ -236,7 +233,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
                   );
                 }
 
-                const rooms = availability[date];
+                const rooms = data.availability[date];
                 const status = getDayAvailability(rooms);
                 const style = dayStyles[status];
                 const isOpen = openDay?.date === date;
@@ -258,7 +255,7 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
                           id={dayButtonId(date)}
                           aria-label={fullDate + ", " + status}
                           aria-current={isToday ? "date" : undefined}
-                          className={"calendar-day tap-control grid min-h-11 w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold sm:min-h-16 " + style.color}
+                          className={dayHeight + " calendar-day tap-control grid w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold " + style.color}
                           onPointerEnter={(event) => showOnHover(date, event.pointerType)}
                           onPointerLeave={(event) => hideOnLeave(event.pointerType)}
                           onClick={(event) => {
@@ -335,6 +332,23 @@ function MonthCalendar({ window: { start, end, months }, availability }: Calenda
           ))}
         </TableBody>
       </Table>
+
+      {!data && (
+        <div role="status" className={failed ? "absolute inset-0 grid place-content-center bg-tide/80 text-center text-sm text-muted-ink" : "sr-only"}>
+          {failed ? (
+            <div className="rounded-xl border border-line bg-paper p-5">
+              <p>Availability couldn’t load.</p>
+              <button
+                type="button"
+                className="tap-control mt-3 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white"
+                onClick={() => setFailed(false)}
+              >
+                Try again
+              </button>
+            </div>
+          ) : "Loading availability…"}
+        </div>
+      )}
 
       <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink sm:text-sm">
         {Object.entries(dayStyles).map(([status, style]) => (
