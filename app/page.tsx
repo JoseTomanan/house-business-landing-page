@@ -1,11 +1,14 @@
-import { ArrowDown, House, MapPin } from "lucide-react";
+import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
+import { MESSENGER_URL } from "@/constants";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <div className="page-shell">
-      <header className="flex items-center gap-3 border-b border-line py-2">
+    <>
+      <header className="page-shell flex items-center gap-3 py-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tide text-lagoon sm:size-9">
           <House size={18} strokeWidth={1.75} aria-hidden="true" />
         </span>
@@ -13,52 +16,66 @@ export default function Home() {
       </header>
 
       <main>
-        <div className="py-5 sm:py-8 lg:py-10">
-          <div className="hero-frame">
-            <RoomCarousel>
-              <h1 className="font-display text-[clamp(2rem,9vw,3.25rem)] leading-[0.92] tracking-[-0.015em] sm:text-[clamp(3.25rem,6.5vw,6rem)]">
-                Tomanan <span className="block">Transient House</span>
+        <div className="relative isolate overflow-hidden bg-ink">
+          <HeroCarousel />
+          <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
+            <div className="page-shell flex flex-col items-center gap-2 sm:gap-3">
+              <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
+                Tomanan Transient House
               </h1>
-            </RoomCarousel>
-          </div>
-          <p className="mt-3 text-sm text-muted-ink">Placeholder photos and nightly rates.</p>
-
-          <div className="mt-5 grid items-center gap-5 sm:mt-6 sm:grid-cols-[1fr_auto] sm:gap-8">
-            <div>
-              <p className="flex items-center gap-2 text-sm font-medium text-muted-ink sm:text-base">
-                <MapPin className="size-4 shrink-0 text-lagoon" aria-hidden="true" />
+              <p className="flex items-center gap-2 text-xs font-semibold lg:text-sm">
+                <MapPin className="size-4 shrink-0" aria-hidden="true" />
                 Sta Barbara, Pangasinan, Philippines
               </p>
+              <div className="mt-2 flex justify-center gap-2 sm:gap-3">
+                <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
+                  <a href="#availability">
+                    Check availability
+                    <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
+                  </a>
+                </Button>
+                <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
+                  <a href={MESSENGER_URL}>
+                    <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
+                    Contact us
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="page-shell">
+          <section aria-labelledby="rooms-heading" className="grid items-center gap-5 py-6 sm:gap-8 sm:py-8 md:grid-cols-[1fr_2fr] lg:gap-12 lg:py-10">
+            <div>
+              <h2 id="rooms-heading" className="font-display text-4xl sm:text-5xl">Rooms</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-ink sm:text-base">
                 Browse five rooms for short stays and compare nightly rates.
               </p>
             </div>
-            <a
-              href="#availability"
-              className="availability-link tap-control inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-lagoon px-6 py-4 text-lg font-semibold text-white sm:w-fit sm:px-8"
-            >
-              Check availability
-              <ArrowDown className="size-5" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
+            <div>
+              <RoomCarousel />
+              <p className="mt-3 text-sm text-muted-ink">Placeholder room photos and nightly rates.</p>
+            </div>
+          </section>
 
-        <section
-          id="availability"
-          aria-labelledby="availability-heading"
-          tabIndex={-1}
-          className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide px-4 py-6 sm:mb-12 sm:px-8 sm:py-8"
-        >
-          <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
-            Availability
-          </h2>
-          <AvailabilityCalendar />
-          <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted-ink">
-            Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
-            local time.
-          </p>
-        </section>
+          <section
+            id="availability"
+            aria-labelledby="availability-heading"
+            tabIndex={-1}
+            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide px-4 py-6 sm:mb-12 sm:px-8 sm:py-8"
+          >
+            <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
+              Availability
+            </h2>
+            <AvailabilityCalendar />
+            <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted-ink">
+              Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
+              local time.
+            </p>
+          </section>
+        </div>
       </main>
-    </div>
+    </>
   );
 }
