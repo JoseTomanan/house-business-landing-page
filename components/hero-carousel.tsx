@@ -53,9 +53,9 @@ export function HeroCarousel() {
   }
 
   return (
-    <section ref={viewport} aria-label="House photos" aria-roledescription="carousel" className="relative overflow-hidden">
+    <section ref={viewport} aria-label="House photos" aria-roledescription="carousel" className="hero-carousel relative flex justify-center overflow-hidden">
       <div
-        className={`w-[180%] sm:w-full ${playing ? "hero-playing" : "max-sm:-ml-[40%]"}`}
+        className={`aspect-4/3 h-(--hero-height) min-w-1/3 shrink-0 ${playing ? "hero-playing" : ""}`}
         style={{
           "--loop-duration": `${photos.length * secondsPerSlide}s`,
           "--loop-distance": `${photos.length * -100}%`,
@@ -82,21 +82,24 @@ export function HeroCarousel() {
           ref={slider}
           className="hero-slider"
           arrows={false}
+          centerMode
+          centerPadding="0px"
           infinite
           speed={reducedMotion ? 0 : 400}
           cssEase="ease-out"
           accessibility={!playing}
           swipe={!playing}
+          touchThreshold={20}
           draggable={!playing}
         >
           {photos.map(({ src, alt }, index) => (
             <div key={src.src}>
-              <div className="relative h-[clamp(29rem,62svh,38rem)] border-x-8 border-paper sm:h-[clamp(23rem,42vw,46rem)] sm:border-x-0">
+              <div className="relative mx-1 h-(--hero-height)">
                 <Image
                   src={src}
                   alt={alt}
                   fill
-                  sizes="(max-width: 639px) 180vw, 100vw"
+                  sizes="max(34vw, 112svh, 24rem)"
                   preload={index === 0}
                   loading={index === 0 ? undefined : "eager"}
                   draggable={false}

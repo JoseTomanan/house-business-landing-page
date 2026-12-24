@@ -39,7 +39,13 @@ body {
   padding-right: var(--page-gutter-right);
 }
 
+.hero-carousel {
+  --hero-height: max(18rem, 100svh * 5 / 6);
+  background: white;
+}
+
 .hero-slider .slick-list {
+  overflow: visible;
   touch-action: pan-y pinch-zoom;
 }
 
