@@ -47,6 +47,18 @@ body {
   line-height: 0;
 }
 
+@keyframes hero-scroll {
+  to {
+    translate: var(--loop-distance) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-playing .slick-slide {
+    animation: hero-scroll var(--loop-duration) linear var(--loop-delay) infinite;
+  }
+}
+
 .hero-caption {
   padding-block: 5rem clamp(1.25rem, 3vw, 3rem);
   background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));

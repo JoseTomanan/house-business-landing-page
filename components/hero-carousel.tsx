@@ -16,6 +16,7 @@ const photos = [
   { src: roofDeck, alt: "Covered roof deck with dining tables overlooking the trees" },
 ];
 
+const secondsPerSlide = 30;
 const control = "hero-control tap-control size-11 rounded-full text-white hover:text-white";
 
 export function HeroCarousel() {
@@ -25,27 +26,17 @@ export function HeroCarousel() {
   const [initialSlide, setInitialSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const [slideDuration, setSlideDuration] = useState(30000);
   const playing = !paused && !reducedMotion;
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const narrow = window.matchMedia("(width < 40rem)");
-    const update = () => {
-      setReducedMotion(motion.matches);
-      setSlideDuration(narrow.matches ? 22000 : 30000);
-    };
+    const update = () => setReducedMotion(motion.matches);
     update();
     motion.addEventListener("change", update);
-    narrow.addEventListener("change", update);
-    return () => {
-      motion.removeEventListener("change", update);
-      narrow.removeEventListener("change", update);
-    };
+    return () => motion.removeEventListener("change", update);
   }, []);
 
-  // Slick marks the destination as current as soon as a long transition starts.
-  // Use the photo occupying most of the viewport when switching to manual control.
+  // During continuous playback the visible photo can be a Slick clone.
   function pause(offset = 0) {
     const list = slider.current?.innerSlider?.list;
     if (playing && list && viewport.current) {
@@ -64,7 +55,12 @@ export function HeroCarousel() {
   return (
     <section ref={viewport} aria-label="House photos" aria-roledescription="carousel" className="relative overflow-hidden">
       <div
-        className={`w-[180%] sm:w-full ${playing ? "" : "max-sm:-ml-[40%]"}`}
+        className={`w-[180%] sm:w-full ${playing ? "hero-playing" : "max-sm:-ml-[40%]"}`}
+        style={{
+          "--loop-duration": `${photos.length * secondsPerSlide}s`,
+          "--loop-distance": `${photos.length * -100}%`,
+          "--loop-delay": `${-initialSlide * secondsPerSlide}s`,
+        } as React.CSSProperties}
         onPointerDown={(event) => {
           if (!playing || !event.isPrimary || event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -82,16 +78,14 @@ export function HeroCarousel() {
       >
         <Slider
           key={playing ? "auto" : "manual"}
-          initialSlide={initialSlide}
+          initialSlide={playing ? 0 : initialSlide}
           ref={slider}
           className="hero-slider"
           arrows={false}
           infinite
-          autoplay={playing}
-          autoplaySpeed={200}
-          speed={reducedMotion ? 0 : playing ? slideDuration : 400}
-          cssEase={playing ? "linear" : "ease-out"}
-          pauseOnHover={false}
+          speed={reducedMotion ? 0 : 400}
+          cssEase="ease-out"
+          accessibility={!playing}
           swipe={!playing}
           draggable={!playing}
         >
