@@ -2,7 +2,7 @@ import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
-import { MESSENGER_URL } from "@/constants";
+import { HOUSE_ADDRESS, MESSENGER_URL } from "@/constants";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -20,12 +20,15 @@ export default function Home() {
           <HeroCarousel />
           <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
             <div className="page-shell flex flex-col items-center gap-2 sm:gap-3">
+              <p className="text-sm font-medium tracking-wide text-tide sm:text-lg lg:text-xl">
+                Clean. Comfortable. Convenient.
+              </p>
               <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
                 Tomanan Transient House
               </h1>
-              <p className="flex items-center gap-2 text-xs font-semibold lg:text-sm">
-                <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                Sta Barbara, Pangasinan, Philippines
+              <p className="text-balance text-xs font-semibold lg:text-sm">
+                <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
+                {HOUSE_ADDRESS}
               </p>
               <div className="mt-2 flex justify-center gap-2 sm:gap-3">
                 <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
