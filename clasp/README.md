@@ -1,14 +1,19 @@
-# Google Apps Script availability publisher
+# Google Apps Script availability web app
 
-This standalone Apps Script reads column A (date) and column I (Availability Status) from tabs `1` through `5` in the private spreadsheet. Use Google Sheets date cells or ISO date text (`YYYY-MM-DD`) in column A. Column I accepts `Available`, `Booked`, and `Unavailable`. Missing Room Nights and blank statuses produce empty cells in the public matrix.
+The web app reads evaluated values from `MASTER!A1:F` in the public workbook using the Advanced Sheets service with the `spreadsheets.readonly` scope. The landing page shows sample data until issue #6 connects it to this endpoint.
 
-## Set up the Apps Script project
+## Prepare the public workbook
 
-Use the Google account that can edit the private spreadsheet and will own the public spreadsheet and the scheduled triggers. Enable the Apps Script API in [Apps Script settings](https://script.google.com/home/usersettings).
+1. Before Management attaches formulas, have their installer(s) delete the legacy `publishAvailability` and `hidePastRoomNights` triggers from this project's **Triggers** page. The publisher overwrites the cells intended for formulas. The new web app uses no triggers.
+2. Keep the existing public workbook's `MASTER!A1:F1` headers as `Date`, `1`, `2`, `3`, `4`, and `5`. Management attaches and authorizes the cross-spreadsheet formulas in `MASTER`. Each formula imports dates from column A and Availability Status from column I of the private Room tabs `1` through `5`, matching by date. Limit imports to those columns and restrict edit access to trusted operators. [Google Sheets IMPORTRANGE documentation](https://support.google.com/docs/answer/3093340?hl=en)
+3. Each row has one unique `YYYY-MM-DD` date. If formulas return native Sheets dates, set the date display format to `yyyy-mm-dd`. Each Room cell contains `Available`, `Booked`, `Unavailable`, or a blank.
+4. Set the public workbook's **General access** to **Anyone with the link** and **Viewer**. Open the link signed out and confirm the `MASTER` matrix is visible with Viewer access.
 
-Create a standalone project in [Apps Script](https://script.google.com/) and copy its Script ID from **Project Settings**. In this folder, create a local `.clasp.json` with `{"scriptId":"YOUR_SCRIPT_ID"}`. Use the existing publisher's Script ID when setting up another checkout.
+## Deploy with clasp
 
-From the repository root, run:
+Use the designated Google account with access to the Apps Script project and public workbook. Enable the Apps Script API in [Apps Script settings](https://script.google.com/home/usersettings). Create or reuse the standalone project and put its Script ID in an untracked local `clasp/.clasp.json` as `{"scriptId":"YOUR_SCRIPT_ID"}`.
+
+From the repository root:
 
 ```sh
 cd clasp
@@ -18,18 +23,29 @@ npx @google/clasp@3.3.0 push
 npx @google/clasp@3.3.0 open-script
 ```
 
-Confirm `status` lists only `appsscript.json` and `Availability.gs` before pushing.
+Confirm that `status` lists only `appsscript.json` and `Availability.gs` before pushing. The manifest enables the Advanced Sheets service. For a standard Google Cloud project, also enable the Google Sheets API in the associated Cloud project. [Advanced Google services](https://developers.google.com/apps-script/guides/services/advanced)
 
-## Create and verify the public spreadsheet
+In the Apps Script editor, set `PUBLIC_SPREADSHEET_ID` in **Project Settings → Script properties** to the ID between `/d/` and `/edit` in the public workbook URL. Delete any legacy `PRIVATE_SPREADSHEET_ID` property. Under **Deploy**, create a versioned **Web app** deployment. For an existing web app, edit its deployment and select a new version to keep the same URL. Set **Execute as** to **Me** (the deploying account) and **Who has access** to **Anyone**, which allows signed-out guests. Authorize or reauthorize the deployment for the read-only Sheets scope if prompted. Copy the production URL ending in `/exec`. [Apps Script web app documentation](https://developers.google.com/apps-script/guides/web)
 
-1. In the Apps Script editor under **Project Settings → Script properties**, set `PRIVATE_SPREADSHEET_ID` to the ID between `/d/` and `/edit` in the private spreadsheet URL.
-2. For an existing public workbook, set `PUBLIC_SPREADSHEET_ID` to its ID in Script Properties. Dedicate the workbook to the feed with just `MASTER` and the headers `Date`, `1`, `2`, `3`, `4`, and `5` in `A1:F1`. To create a new workbook instead, run `createPublicAvailabilitySpreadsheet` and grant the requested permissions. It saves `PUBLIC_SPREADSHEET_ID` and shows the spreadsheet URL in the execution log. Later runs return that spreadsheet.
-3. Run `publishAvailability`. Confirm it leaves the headers in place and writes one row per date from `A2` onward. Check a known Room Night against the private log. Verify a representative status change using a controlled test date or the next real booking update.
-4. In the public spreadsheet, set **General access** to **Anyone with the link** and the role to **Viewer**. Open the URL signed out to confirm access. Share the URL and range `MASTER!A1:F` with the website integrator.
-5. Run `installAvailabilityTrigger` as the designated owner. For existing projects, rerun it after pushing this update to add the nightly schedule. A manual run of `publishAvailability` refreshes the feed sooner.
+## Endpoint contract
 
-The installer schedules publishing every 15 minutes and runs `hidePastRoomNights` daily between 12:00 and 12:30 a.m. Manila time using [Apps Script's trigger window](https://developers.google.com/apps-script/reference/script/clock-trigger-builder#nearMinute(Integer)). The nightly job hides rows dated before today in tabs `1` through `5` of the private spreadsheet. Today's rows stay visible, and past rows can be unhidden to review booking history. Run `hidePastRoomNights` manually to apply the cleanup immediately.
+`GET /exec` responds with JSON containing 90 consecutive date rows, from today through 89 nights ahead inclusive in `Asia/Manila`. Each date has statuses for rooms `1` through `5`. A missing date or blank status yields `null` for the affected Room Nights, meaning **Availability unknown**. The endpoint skips fully blank rows and omits valid rows outside the window. A sample of one row in the response:
 
-The public feed contains literal values for today through 89 days ahead in `Asia/Manila`. Dates are ISO text. Each run replaces the previous snapshot, including removing nights that have left the window. A missing source tab, invalid in-window status, or duplicate in-window Room Night with a status stops publishing and leaves the last successful snapshot in place. Inspect failures in **Executions** in the Apps Script editor. Keep the private spreadsheet ID and local clasp configuration out of Git.
+```json
+{
+  "dates": [
+    {
+      "date": "2026-12-24",
+      "rooms": {"1": "Available", "2": "Booked", "3": "Unavailable", "4": null, "5": "Available"}
+    }
+  ]
+}
+```
 
-The production deployment secret is named `PRIVATE_SPREADSHEET_ID` in GitHub Actions. The Apps Script runtime reads its own Script Property of the same name.
+A read failure or invalid header, date, duplicate date, or status returns `{"error":"Availability unavailable."}`. Treat the error field as failure even when Apps Script returns HTTP 200. HTTP clients must follow redirects from Apps Script's Content Service. [Apps Script Content Service redirects](https://developers.google.com/apps-script/guides/content#redirects)
+
+## Verify the cutover
+
+1. Open the production `/exec` URL signed out or fetch it with `curl --fail --location "YOUR_EXEC_URL"`. Confirm it returns JSON with 90 consecutive dates, today's Manila date first, and only dates and Room statuses.
+2. With Management, choose an approved in-window source Room Night and confirm a representative status change in the private log. Wait for formula recalculation and verify that the new value reaches the corresponding cell in public `MASTER` and the same date and Room in `/exec`. If using a test status, restore the original availability and verify it propagates.
+3. Share the `/exec` URL and the verified contract with the issue #6 integrator.

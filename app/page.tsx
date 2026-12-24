@@ -1,7 +1,13 @@
 import { ArrowDown, House, MapPin } from "lucide-react";
+import { connection } from "next/server";
+import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { RoomCarousel } from "@/components/room-carousel";
+import { getAvailabilityWindow, getSampleAvailability } from "@/lib/availability";
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  const { nights, ...availabilityWindow } = getAvailabilityWindow(new Date());
+
   return (
     <div className="page-shell">
       <header className="flex items-center gap-3 border-b border-line py-2">
@@ -46,12 +52,22 @@ export default function Home() {
           id="availability"
           aria-labelledby="availability-heading"
           tabIndex={-1}
-          className="mb-8 scroll-mt-4 rounded-2xl bg-tide px-5 py-7 sm:mb-12 sm:px-9 sm:py-9"
+          className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide px-4 py-6 sm:mb-12 sm:px-8 sm:py-8"
         >
-          <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
-            Availability
-          </h2>
-          <p className="mt-2 text-base text-muted-ink">The availability calendar is coming soon.</p>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
+              Availability
+            </h2>
+            <p className="text-sm font-semibold text-lagoon">Sample availability</p>
+          </div>
+          <AvailabilityCalendar
+            window={availabilityWindow}
+            availability={getSampleAvailability(nights)}
+          />
+          <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted-ink">
+            Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
+            local time.
+          </p>
         </section>
       </main>
     </div>
