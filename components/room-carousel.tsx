@@ -12,19 +12,31 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import { ROOM_5_NIGHTLY_RATE, SHARED_NIGHTLY_RATE } from "@/constants";
+import {
+  ROOM_1_NIGHTLY_RATE,
+  ROOM_2_NIGHTLY_RATE,
+  ROOM_3_NIGHTLY_RATE,
+  ROOM_4_NIGHTLY_RATE,
+  ROOM_5_NIGHTLY_RATE,
+} from "@/constants";
 
 const images = import.meta.glob<StaticImageData>("../app/room-photos/room-*.webp", {
   eager: true,
   import: "default",
 });
 
-const rooms = [1, 2, 3, 4, 5].map((number) => ({
+const rooms = [
+  { number: 1, nightlyRate: ROOM_1_NIGHTLY_RATE },
+  { number: 2, nightlyRate: ROOM_2_NIGHTLY_RATE },
+  { number: 3, nightlyRate: ROOM_3_NIGHTLY_RATE },
+  { number: 4, nightlyRate: ROOM_4_NIGHTLY_RATE },
+  { number: 5, nightlyRate: ROOM_5_NIGHTLY_RATE },
+].map(({ number, nightlyRate }) => ({
   number,
+  nightlyRate,
   photos: ["", "a", "b", "c"]
     .map((suffix) => images[`../app/room-photos/room-${number}${suffix}.webp`])
     .filter(Boolean),
-  nightlyRate: number === 5 ? ROOM_5_NIGHTLY_RATE : SHARED_NIGHTLY_RATE,
 }));
 
 const peso = new Intl.NumberFormat("en-PH", {

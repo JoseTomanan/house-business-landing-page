@@ -14,7 +14,7 @@ A guest's occupancy of a **Room** from check-in on the arrival date to checkout 
 One **Room** for the night starting on a given date. A **Stay** includes the room nights from its arrival date up to the night before its departure date.
 
 **Nightly Rate**:
-The price of one **Room Night**, expressed in Philippine pesos. Rooms **1** through **4** share a nightly rate, and Room **5** has a higher rate.
+The price of one **Room Night**, expressed in Philippine pesos. Each **Room** has its own nightly rate.
 
 **Booking Inquiry**:
 A prospective guest's Facebook message asking to book a **Room**. An inquiry leaves the requested **Room Nights** available.
