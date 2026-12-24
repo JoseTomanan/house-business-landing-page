@@ -27,16 +27,16 @@ export default function Home() {
                 <MapPin className="size-4 shrink-0" aria-hidden="true" />
                 Sta Barbara, Pangasinan, Philippines
               </p>
-              <div className="mt-2 flex flex-wrap justify-center gap-3 max-[23rem]:w-full">
+              <div className="mt-2 flex justify-center gap-2 sm:gap-3">
                 <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
                   <a href="#availability">
                     Check availability
-                    <ArrowDown className="size-5" aria-hidden="true" />
+                    <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
                   </a>
                 </Button>
                 <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
                   <a href={MESSENGER_URL}>
-                    <MessageCircle className="size-5" aria-hidden="true" />
+                    <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
                     Contact us
                   </a>
                 </Button>
