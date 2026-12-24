@@ -1,10 +1,22 @@
 const WINDOW_NIGHTS = 90;
 
 export const ROOM_NUMBERS = ["1", "2", "3", "4", "5"] as const;
+export const BIG_ROOM_NUMBER = "5";
 
 type RoomNumber = (typeof ROOM_NUMBERS)[number];
 type Status = "Available" | "Booked" | "Unavailable";
 export type AvailabilityByDate = Record<string, Partial<Record<RoomNumber, Status>>>;
+
+export function getDayAvailability(rooms: AvailabilityByDate[string] = {}) {
+  const hasStandardRoom = ROOM_NUMBERS.some(
+    (room) => room !== BIG_ROOM_NUMBER && rooms[room] === "Available",
+  );
+
+  if (hasStandardRoom) return "Available";
+  if (ROOM_NUMBERS.some((room) => rooms[room] == null)) return "Availability unknown";
+  if (rooms[BIG_ROOM_NUMBER] === "Available") return "Big room only";
+  return "No rooms available";
+}
 
 const manilaDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Manila",
@@ -56,6 +68,17 @@ export function getMonthDates(month: string) {
 
 export function getSampleAvailability(nights: string[]): AvailabilityByDate {
   return Object.fromEntries(nights.map((night, index) => {
+    // Include all aggregate states in a typical month of sample data.
+    if (index % 11 === 2) {
+      return [night, { "1": "Booked", "2": "Booked", "3": "Unavailable", "4": "Booked", "5": "Available" }];
+    }
+    if (index % 11 === 3) {
+      return [night, { "1": "Booked", "2": "Unavailable", "3": "Booked", "4": "Booked", "5": "Booked" }];
+    }
+    if (index % 11 === 4) {
+      return [night, { "1": "Booked", "2": "Unavailable", "3": "Booked", "5": "Booked" }];
+    }
+
     const rooms: AvailabilityByDate[string] = {};
     ROOM_NUMBERS.forEach((room, roomIndex) => {
       const position = (index + roomIndex * 5) % 19;

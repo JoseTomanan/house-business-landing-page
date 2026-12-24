@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getAvailabilityWindow, getMonthDates } from "../lib/availability.ts";
+import { getAvailabilityWindow, getDayAvailability, getMonthDates } from "../lib/availability.ts";
 
 test("the property's window rolls at midnight in Manila", () => {
   const beforeMidnight = getAvailabilityWindow(new Date("2026-01-31T15:59:59.999Z"));
@@ -30,4 +30,15 @@ test("the grid retains every calendar date in a partially covered month", () => 
   assert.equal(february.length, 29);
   assert.equal(february[0], "2024-02-01");
   assert.equal(february.at(-1), "2024-02-29");
+});
+
+test("day availability distinguishes standard rooms, the big room, and missing statuses", () => {
+  const closed = { 1: "Booked", 2: "Unavailable", 3: "Booked", 4: "Booked", 5: "Unavailable" };
+  assert.equal(getDayAvailability({ 2: "Available" }), "Available");
+  assert.equal(getDayAvailability({ ...closed, 5: "Available" }), "Big room only");
+  assert.equal(getDayAvailability({ ...closed, 4: "Available", 5: "Available" }), "Available");
+  assert.equal(getDayAvailability(closed), "No rooms available");
+  assert.equal(getDayAvailability({ ...closed, 5: null }), "Availability unknown");
+  assert.equal(getDayAvailability({ ...closed, 4: undefined, 5: "Available" }), "Availability unknown");
+  assert.equal(getDayAvailability(), "Availability unknown");
 });

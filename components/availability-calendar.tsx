@@ -1,10 +1,13 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Popover } from "radix-ui";
+import { useEffect, useRef, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  BIG_ROOM_NUMBER,
   dateFromKey,
+  getDayAvailability,
   getMonthDates,
   ROOM_NUMBERS,
   type AvailabilityByDate,
@@ -18,50 +21,90 @@ const monthFormatter = new Intl.DateTimeFormat("en-PH", {
 });
 const dateFormatter = new Intl.DateTimeFormat("en-PH", {
   timeZone: "UTC",
-  weekday: "short",
+  weekday: "long",
   month: "long",
   day: "numeric",
-});
-const weekdayFormatter = new Intl.DateTimeFormat("en-PH", {
-  timeZone: "UTC",
-  weekday: "short",
+  year: "numeric",
 });
 
-const statusStyles = {
-  Available: { color: "bg-white text-ink", mark: "" },
-  Booked: { color: "bg-blue-200 text-blue-950", mark: "•" },
-  Unavailable: { color: "bg-red-200 text-red-950", mark: "×" },
-  "Availability unknown": { color: "bg-slate-200 text-slate-700", mark: "–" },
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const dayStyles = {
+  Available: { color: "bg-white text-ink", mark: "✓" },
+  "Big room only": { color: "bg-gray-200 text-gray-800", mark: "•" },
+  "No rooms available": { color: "bg-red-200 text-red-950", mark: "×" },
+  "Availability unknown": { color: "bg-slate-50 text-slate-600", mark: "?" },
+};
+
+const roomStyles = {
+  Available: "bg-white text-ink",
+  Booked: "bg-blue-200 text-blue-950",
+  Unavailable: "bg-red-200 text-red-950",
+  "Availability unknown": "bg-slate-100 text-slate-700",
 };
 
 const arrowClassName =
   "calendar-arrow tap-control grid size-11 shrink-0 place-items-center rounded-full border border-line bg-white text-lagoon aria-disabled:opacity-40";
-const roomHeaderClassName =
-  "sticky left-0 z-10 min-w-16 border-r border-line bg-paper text-center font-semibold text-ink";
 
 type CalendarProps = {
   window: Pick<ReturnType<typeof getAvailabilityWindow>, "start" | "end" | "months">;
   availability: AvailabilityByDate;
 };
 
+type OpenDay = { date: string; mode: "hover" | "press" };
+
 export function AvailabilityCalendar({ window: { start, end, months }, availability }: CalendarProps) {
   const [monthIndex, setMonthIndex] = useState(0);
-  const scroller = useRef<HTMLDivElement>(null);
-  const todayHeading = useRef<HTMLTableCellElement>(null);
-  const roomHeading = useRef<HTMLTableCellElement>(null);
+  const [openDay, setOpenDay] = useState<OpenDay | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const pressedDate = useRef<string>(null);
   const dates = getMonthDates(months[monthIndex]);
-  const monthLabel = monthFormatter.format(dateFromKey(dates[0]));
+  const firstDay = dateFromKey(dates[0]);
+  const monthLabel = monthFormatter.format(firstDay);
+  const leadingDays = firstDay.getUTCDay();
+  const weekCount = Math.ceil((leadingDays + dates.length) / 7);
   const canGoBack = monthIndex > 0;
   const canGoForward = monthIndex < months.length - 1;
 
-  useLayoutEffect(() => {
-    const container = scroller.current;
-    if (!container) return;
+  useEffect(() => () => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+  }, []);
 
-    const today = todayHeading.current;
-    const room = roomHeading.current;
-    container.scrollLeft = today && room ? today.offsetLeft - room.offsetWidth : 0;
-  }, [monthIndex]);
+  function cancelHover() {
+    if (hoverTimer.current !== null) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  }
+
+  function showOnHover(date: string, pointerType: string) {
+    if (pointerType !== "mouse" || openDay?.mode === "press") return;
+    cancelHover();
+    if (openDay?.date === date) return;
+
+    hoverTimer.current = setTimeout(() => {
+      pressedDate.current = null;
+      setOpenDay({ date, mode: "hover" });
+    }, openDay ? 0 : 160);
+  }
+
+  function hideOnLeave(pointerType: string) {
+    if (pointerType !== "mouse") return;
+    cancelHover();
+    if (openDay?.mode !== "hover") return;
+
+    hoverTimer.current = setTimeout(() => {
+      setOpenDay((current) => current === openDay ? null : current);
+    }, 160);
+  }
+
+  function changeMonth(nextMonth: number) {
+    if (nextMonth < 0 || nextMonth >= months.length) return;
+    cancelHover();
+    setOpenDay(null);
+    setMonthIndex(nextMonth);
+  }
 
   return (
     <div className="mt-5">
@@ -81,7 +124,7 @@ export function AvailabilityCalendar({ window: { start, end, months }, availabil
             aria-label="Previous month"
             aria-controls="availability-table"
             aria-disabled={!canGoBack}
-            onClick={() => canGoBack && setMonthIndex(monthIndex - 1)}
+            onClick={() => changeMonth(monthIndex - 1)}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
@@ -91,95 +134,142 @@ export function AvailabilityCalendar({ window: { start, end, months }, availabil
             aria-label="Next month"
             aria-controls="availability-table"
             aria-disabled={!canGoForward}
-            onClick={() => canGoForward && setMonthIndex(monthIndex + 1)}
+            onClick={() => changeMonth(monthIndex + 1)}
           >
             <ChevronRight size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <p id="availability-scroll-help" className="mt-2 mb-2 text-xs text-muted-ink sm:text-sm">
-        Scroll sideways to see more dates.
-      </p>
+      <p className="mt-2 mb-3 text-sm text-muted-ink">Select a date to see each room’s status.</p>
 
-      <div className="availability-grid">
-        <Table
-          id="availability-table"
-          className="border-separate border-spacing-0 tabular-nums"
-          containerProps={{
-            ref: scroller,
-            role: "region",
-            "aria-label": "Scrollable room availability",
-            "aria-describedby": "availability-scroll-help",
-            tabIndex: 0,
-            className: "availability-scroll rounded-xl border border-line bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon",
-          }}
-          aria-labelledby="availability-month"
-        >
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col" ref={roomHeading} className={`${roomHeaderClassName} border-b`}>
-                Room
+      <Table
+        id="availability-table"
+        aria-labelledby="availability-month"
+        className="table-fixed border-collapse tabular-nums"
+        containerProps={{ className: "rounded-xl border border-line bg-paper" }}
+      >
+        <TableHeader>
+          <TableRow className="border-b border-line">
+            {weekdays.map((weekday) => (
+              <TableHead key={weekday} scope="col" className="px-0 text-center text-xs text-muted-ink sm:text-sm">
+                <span className="sr-only">{weekday}</span>
+                <span aria-hidden="true">{weekday.slice(0, 3)}</span>
               </TableHead>
-              {dates.map((date) => {
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {Array.from({ length: weekCount }, (_, week) => (
+            <TableRow key={week} className="border-b border-line last:border-b-0">
+              {weekdays.map((weekday, dayIndex) => {
+                const date = dates[week * 7 + dayIndex - leadingDays];
+                const cellClassName = "h-11 border-r border-line p-0 text-center last:border-r-0 sm:h-16";
+                if (!date) return <TableCell key={weekday} className={cellClassName} />;
+
                 const day = dateFromKey(date);
+                const dayNumber = day.getUTCDate();
+                const fullDate = dateFormatter.format(day);
                 const isToday = date === start;
+                if (date < start || date > end) {
+                  return (
+                    <TableCell key={weekday} className={cellClassName}>
+                      <time dateTime={date} className="text-muted-ink">
+                        <span aria-hidden="true">{dayNumber}</span>
+                        <span className="sr-only">{fullDate}, outside the availability window</span>
+                      </time>
+                    </TableCell>
+                  );
+                }
+
+                const rooms = availability[date];
+                const status = getDayAvailability(rooms);
+                const style = dayStyles[status];
+                const isOpen = openDay?.date === date;
+                const panelId = "room-statuses-" + date;
+
                 return (
-                  <TableHead
-                    key={date}
-                    scope="col"
-                    ref={isToday ? todayHeading : undefined}
-                    className={`min-w-11 border-r border-b border-line px-0 py-1.5 text-center last:border-r-0 ${
-                      isToday ? "bg-lagoon text-white" : "bg-paper text-muted-ink"
-                    }`}
-                  >
-                    <time dateTime={date} aria-current={isToday ? "date" : undefined}>
-                      <span className="sr-only">{dateFormatter.format(day)}{isToday ? ", today" : ""}</span>
-                      <span aria-hidden="true" className="block text-[0.625rem] leading-4 uppercase">
-                        {weekdayFormatter.format(day)}
-                      </span>
-                      <span aria-hidden="true" className="block text-sm leading-5 font-semibold">
-                        {day.getUTCDate()}
-                      </span>
-                    </time>
-                  </TableHead>
+                  <TableCell key={weekday} className={cellClassName}>
+                    <Popover.Root
+                      open={isOpen}
+                      onOpenChange={(open) => {
+                        cancelHover();
+                        if (open) pressedDate.current = date;
+                        setOpenDay(open ? { date, mode: "press" } : null);
+                      }}
+                    >
+                      <Popover.Trigger asChild>
+                        <button
+                          type="button"
+                          aria-label={fullDate + ", " + status}
+                          aria-current={isToday ? "date" : undefined}
+                          className={"calendar-day tap-control grid min-h-11 w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold sm:min-h-16 " + style.color}
+                          onPointerEnter={(event) => showOnHover(date, event.pointerType)}
+                          onPointerLeave={(event) => hideOnLeave(event.pointerType)}
+                          onClick={(event) => {
+                            if (!isOpen || openDay.mode !== "hover") return;
+                            event.preventDefault();
+                            cancelHover();
+                            pressedDate.current = date;
+                            setOpenDay({ date, mode: "press" });
+                            if (event.detail === 0) panelRef.current?.focus();
+                          }}
+                        >
+                          <time dateTime={date} aria-hidden="true" className={isToday ? "leading-none underline underline-offset-2" : "leading-none"}>
+                            {dayNumber}
+                          </time>
+                          <span aria-hidden="true" className="text-xs leading-none">{style.mark}</span>
+                        </button>
+                      </Popover.Trigger>
+                      <Popover.Portal>
+                        <Popover.Content
+                          aria-labelledby={panelId + "-heading"}
+                          ref={panelRef}
+                          sideOffset={4}
+                          collisionPadding={12}
+                          className="z-50 w-64 max-w-[var(--radix-popover-content-available-width)] rounded-xl border border-line bg-white p-3 text-sm text-ink shadow-lg"
+                          onOpenAutoFocus={(event) => {
+                            if (openDay?.mode === "hover") event.preventDefault();
+                          }}
+                          onCloseAutoFocus={(event) => {
+                            if (pressedDate.current !== date) event.preventDefault();
+                          }}
+                          onPointerEnter={(event) => {
+                            if (event.pointerType === "mouse") cancelHover();
+                          }}
+                          onPointerLeave={(event) => hideOnLeave(event.pointerType)}
+                        >
+                          <h4 id={panelId + "-heading"} className="mb-2 font-semibold">{fullDate}</h4>
+                          <ul className="space-y-1.5">
+                            {ROOM_NUMBERS.map((room) => {
+                              const roomStatus = rooms?.[room] ?? "Availability unknown";
+                              return (
+                                <li key={room} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                                  <span>{room === BIG_ROOM_NUMBER ? "Room 5 (big room)" : "Room " + room}</span>
+                                  <span className={"rounded-md border border-line px-2 py-0.5 text-xs font-medium " + roomStyles[roomStatus]}>
+                                    {roomStatus}
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </Popover.Content>
+                      </Popover.Portal>
+                    </Popover.Root>
+                  </TableCell>
                 );
               })}
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {ROOM_NUMBERS.map((room) => (
-              <TableRow key={room} className="[&:not(:last-child)>*]:border-b">
-                <TableHead scope="row" className={roomHeaderClassName}>
-                  <span className="sr-only">Room </span>{room}
-                </TableHead>
-                {dates.map((date) => {
-                  const status = date < start || date > end
-                    ? null
-                    : availability[date]?.[room] ?? "Availability unknown";
-                  const style = status ? statusStyles[status] : null;
-                  return (
-                    <TableCell
-                      key={date}
-                      className={`h-10 border-r border-line p-0 text-center text-base last:border-r-0 ${style?.color ?? "bg-paper"}`}
-                    >
-                      <span className="sr-only">{status ?? "Outside the availability window"}</span>
-                      <span aria-hidden="true">{style?.mark}</span>
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+          ))}
+        </TableBody>
+      </Table>
 
       <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink sm:text-sm">
-        {Object.entries(statusStyles).map(([status, style]) => (
+        {Object.entries(dayStyles).map(([status, style]) => (
           <li key={status} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={`grid size-4 place-items-center rounded-sm border border-line text-xs leading-none ${style.color}`}
+              className={"grid size-4 place-items-center rounded-sm border border-line text-xs leading-none " + style.color}
             >
               {style.mark}
             </span>
