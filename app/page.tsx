@@ -23,17 +23,20 @@ const contacts = [
   { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
   { label: "Messenger", icon: FaFacebookMessenger, href: MESSENGER_URL },
   {
-    label: `Viber ${VIBER_NUMBER}`,
+    label: "Viber",
+    number: VIBER_NUMBER,
     icon: FaViber,
     href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER),
   },
   {
-    label: `WhatsApp ${WHATSAPP_NUMBER}`,
+    label: "WhatsApp",
+    number: WHATSAPP_NUMBER,
     icon: FaWhatsapp,
     href: phoneLink("https://wa.me/", WHATSAPP_NUMBER),
   },
   {
-    label: `Mobile ${MOBILE_NUMBER}`,
+    label: "Mobile",
+    number: MOBILE_NUMBER,
     icon: Phone,
     href: phoneLink("tel:+", MOBILE_NUMBER),
   },
@@ -42,31 +45,36 @@ const contacts = [
 function ContactFooter() {
   return (
     <footer className="bg-ink text-paper" aria-labelledby="contact-heading">
-      <div className="page-shell flex flex-wrap items-center justify-between gap-4 py-8 lg:py-12">
+      <div className="page-shell flex flex-col items-start justify-between gap-4 py-8 lg:flex-row lg:flex-wrap lg:items-center lg:py-12">
         <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
           Contact us
         </h2>
-        <address className="flex flex-wrap gap-2 sm:gap-4">
-          {contacts.map(({ label, icon: Icon, href }) =>
-            href ? (
+        <address className="grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 not-italic min-[820px]:flex min-[820px]:flex-wrap min-[820px]:gap-2">
+          {contacts.map(({ label, icon: Icon, href, number }) => {
+            const content = (
+              <>
+                <Icon size={24} aria-hidden="true" />
+                <span className="sr-only">{label}</span>
+                {number}
+              </>
+            );
+            return href ? (
               <a
                 key={label}
-                className="contact-link tap-control"
+                className={number ? "contact-link col-span-2" : "contact-link"}
                 href={href}
-                aria-label={label}
                 title={label}
                 target={href.startsWith("https:") ? "_blank" : undefined}
                 rel="noopener noreferrer"
               >
-                <Icon size={24} aria-hidden="true" />
+                {content}
               </a>
             ) : (
-              <span key={label} className="grid size-12 place-items-center text-tide/55" title={label}>
-                <Icon size={24} aria-hidden="true" />
-                <span className="sr-only">{label}</span>
+              <span key={label} className="contact-link col-span-2" title={label}>
+                {content}
               </span>
-            ),
-          )}
+            );
+          })}
         </address>
       </div>
     </footer>

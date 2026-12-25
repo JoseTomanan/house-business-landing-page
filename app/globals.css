@@ -95,15 +95,19 @@ body {
 }
 
 .contact-link {
-  @apply grid size-12 place-items-center rounded-full text-tide;
+  @apply inline-flex min-h-12 w-fit items-center gap-3 rounded-full px-3 text-tide tabular-nums;
 }
 
-.contact-link.tap-control:focus-visible {
+a.contact-link {
+  touch-action: manipulation;
+}
+
+.contact-link:focus-visible {
   outline: 2px solid white;
   outline-offset: 2px;
 }
 
-.contact-link:active {
+a.contact-link:active {
   color: white;
   background: var(--color-lagoon);
 }
@@ -173,7 +177,7 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .contact-link:hover {
+  a.contact-link:hover {
     color: white;
     background: var(--color-lagoon);
   }
