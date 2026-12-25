@@ -217,10 +217,10 @@ export function RoomCarousel() {
               className="col-start-1 row-start-1 flex items-end justify-between gap-2 opacity-100 aria-hidden:opacity-0 motion-safe:transition-opacity motion-safe:duration-180 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[.carousel-arrow:focus-visible]/rooms:transition-none"
             >
               <div className="text-shadow-md text-shadow-black/75">
-                <h3>
-                  <span className="block text-xs font-semibold tracking-widest uppercase">Room {number}</span>
-                  <span className="mt-1 block font-display text-[min(6.5vw,1.5rem)] leading-none sm:text-4xl">{name}</span>
+                <h3 className="font-display text-2xl leading-none sm:text-4xl">
+                  Room {number}
                 </h3>
+                <p className="mt-1 text-sm font-medium sm:text-lg">{name}</p>
                 <p className="mt-2 flex items-center gap-1.5 text-sm font-medium sm:text-base">
                   <Users aria-hidden="true" className="size-4 sm:size-5" />
                   {guests} guests
