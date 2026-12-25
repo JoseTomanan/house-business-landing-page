@@ -177,7 +177,7 @@ export function AvailabilityCalendar() {
                 onChange={(event) => changeMonth(Number(event.target.value))}
               >
                 {months.map((month, index) => (
-                  <option key={month} value={index} hidden={index === 0} disabled={index === 0}>
+                  <option key={month} value={index}>
                     {monthFormatter.format(dateFromKey(month + "-01"))}
                   </option>
                 ))}

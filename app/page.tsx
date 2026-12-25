@@ -1,9 +1,85 @@
-import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
+import { ArrowDown, House, MapPin, MessageCircle, Phone } from "lucide-react";
+import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
-import { HOUSE_ADDRESS, MESSENGER_URL } from "@/constants";
+import {
+  FACEBOOK_URL,
+  GOOGLE_MAPS_URL,
+  HOUSE_ADDRESS,
+  MESSENGER_URL,
+  MOBILE_NUMBER,
+  VIBER_NUMBER,
+  WHATSAPP_NUMBER,
+} from "@/constants";
 import { Button } from "@/components/ui/button";
+
+function phoneLink(prefix: string, number: string) {
+  const digits = number.replace(/[\s()-]/g, "").replace(/^\+/, "");
+  return /^\d+$/.test(digits) ? prefix + digits : undefined;
+}
+
+const contacts = [
+  { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
+  { label: "Messenger", icon: FaFacebookMessenger, href: MESSENGER_URL },
+  {
+    label: "Viber",
+    number: VIBER_NUMBER,
+    icon: FaViber,
+    href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER),
+  },
+  {
+    label: "WhatsApp",
+    number: WHATSAPP_NUMBER,
+    icon: FaWhatsapp,
+    href: phoneLink("https://wa.me/", WHATSAPP_NUMBER),
+  },
+  {
+    label: "Mobile",
+    number: MOBILE_NUMBER,
+    icon: Phone,
+    href: phoneLink("tel:+", MOBILE_NUMBER),
+  },
+];
+
+function ContactFooter() {
+  return (
+    <footer className="bg-ink text-paper" aria-labelledby="contact-heading">
+      <div className="page-shell flex flex-col items-start justify-between gap-4 py-8 lg:flex-row lg:flex-wrap lg:items-center lg:py-12">
+        <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
+          Contact us
+        </h2>
+        <address className="grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 not-italic min-[820px]:flex min-[820px]:flex-wrap min-[820px]:gap-2">
+          {contacts.map(({ label, icon: Icon, href, number }) => {
+            const content = (
+              <>
+                <Icon size={24} aria-hidden="true" />
+                <span className="sr-only">{label}</span>
+                {number}
+              </>
+            );
+            return href ? (
+              <a
+                key={label}
+                className={number ? "contact-link col-span-2" : "contact-link"}
+                href={href}
+                title={label}
+                target={href.startsWith("https:") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+              >
+                {content}
+              </a>
+            ) : (
+              <span key={label} className="contact-link col-span-2" title={label}>
+                {content}
+              </span>
+            );
+          })}
+        </address>
+      </div>
+    </footer>
+  );
+}
 
 export default function Home() {
   return (
@@ -26,10 +102,15 @@ export default function Home() {
               <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
                 Tomanan Transient House
               </h1>
-              <p className="text-balance text-xs font-semibold lg:text-sm">
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pointer-events-auto text-balance text-xs font-semibold underline-offset-4 hover:underline lg:text-sm"
+              >
                 <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
                 {HOUSE_ADDRESS}
-              </p>
+              </a>
               <div className="mt-2 flex justify-center gap-2 sm:gap-3">
                 <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
                   <a href="#availability">
@@ -56,10 +137,7 @@ export default function Home() {
                 Browse five rooms for short stays and compare nightly rates.
               </p>
             </div>
-            <div>
-              <RoomCarousel />
-              <p className="mt-3 text-sm text-muted-ink">Placeholder room photos and nightly rates.</p>
-            </div>
+            <RoomCarousel />
           </section>
 
           <section
@@ -92,6 +170,7 @@ export default function Home() {
           </section>
         </div>
       </main>
+      <ContactFooter />
     </>
   );
 }

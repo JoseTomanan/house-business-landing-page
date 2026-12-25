@@ -1,6 +1,6 @@
 "use client";
 
-import { Expand, X } from "lucide-react";
+import { Expand, Users, X } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
@@ -26,16 +26,15 @@ const images = import.meta.glob<StaticImageData>("../app/room-photos/room-*.webp
 });
 
 const rooms = [
-  { number: 1, nightlyRate: ROOM_1_NIGHTLY_RATE },
-  { number: 2, nightlyRate: ROOM_2_NIGHTLY_RATE },
-  { number: 3, nightlyRate: ROOM_3_NIGHTLY_RATE },
-  { number: 4, nightlyRate: ROOM_4_NIGHTLY_RATE },
-  { number: 5, nightlyRate: ROOM_5_NIGHTLY_RATE },
-].map(({ number, nightlyRate }) => ({
-  number,
-  nightlyRate,
+  { number: 1, name: "Terrace Room", guests: "1–2", nightlyRate: ROOM_1_NIGHTLY_RATE },
+  { number: 2, name: "Intimacy Room", guests: "1–2", nightlyRate: ROOM_2_NIGHTLY_RATE },
+  { number: 3, name: "Super Private Room", guests: "1–2", nightlyRate: ROOM_3_NIGHTLY_RATE },
+  { number: 4, name: "French Room", guests: "1–3", nightlyRate: ROOM_4_NIGHTLY_RATE },
+  { number: 5, name: "Family Room", guests: "5–10", nightlyRate: ROOM_5_NIGHTLY_RATE },
+].map((room) => ({
+  ...room,
   photos: ["", "a", "b", "c"]
-    .map((suffix) => images[`../app/room-photos/room-${number}${suffix}.webp`])
+    .map((suffix) => images[`../app/room-photos/room-${room.number}${suffix}.webp`])
     .filter(Boolean),
 }));
 
@@ -192,7 +191,7 @@ export function RoomCarousel() {
                 <Dialog.Trigger
                   aria-label={`View Room ${room.number} photos`}
                   tabIndex={index === selectedIndex ? 0 : -1}
-                  className="room-photo tap-control relative block aspect-[4/3] w-full cursor-zoom-in bg-ink active:brightness-90"
+                  className="room-photo tap-control relative block aspect-square w-full cursor-zoom-in bg-ink active:brightness-90 md:aspect-[4/3]"
                 >
                   <Image
                     src={room.photos[0]}
@@ -202,7 +201,7 @@ export function RoomCarousel() {
                     className="object-cover"
                     draggable={false}
                   />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 to-transparent to-30%" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 to-transparent to-[min(100%,14rem)]" />
                   <Expand aria-hidden="true" className="absolute top-4 left-4 size-5 text-white drop-shadow-md sm:top-6 sm:left-6" />
                 </Dialog.Trigger>
                 <RoomGallery {...room} />
@@ -211,15 +210,22 @@ export function RoomCarousel() {
           ))}
         </CarouselContent>
         <div className="pointer-events-none absolute inset-x-4 bottom-4 grid text-white sm:inset-x-6 sm:bottom-6">
-          {rooms.map(({ number, nightlyRate }, index) => (
+          {rooms.map(({ number, name, guests, nightlyRate }, index) => (
             <div
               key={number}
               aria-hidden={index !== selectedIndex}
-              className="col-start-1 row-start-1 flex items-center justify-between gap-2 opacity-100 aria-hidden:opacity-0 motion-safe:transition-opacity motion-safe:duration-180 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[.carousel-arrow:focus-visible]/rooms:transition-none"
+              className="col-start-1 row-start-1 flex items-end justify-between gap-2 opacity-100 aria-hidden:opacity-0 motion-safe:transition-opacity motion-safe:duration-180 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[.carousel-arrow:focus-visible]/rooms:transition-none"
             >
-              <h3 className="font-display text-2xl leading-none text-shadow-md text-shadow-black/75 sm:text-4xl">
-                Room {number}
-              </h3>
+              <div className="text-shadow-md text-shadow-black/75">
+                <h3 className="font-display text-2xl leading-none sm:text-4xl">
+                  Room {number}
+                </h3>
+                <p className="mt-1 text-sm font-medium sm:text-lg">{name}</p>
+                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium sm:text-base">
+                  <Users aria-hidden="true" className="size-4 sm:size-5" />
+                  {guests} guests
+                </p>
+              </div>
               <p className="inline-flex items-baseline gap-1 rounded-full bg-paper px-2.5 py-1 text-xs whitespace-nowrap text-ink sm:px-3 sm:py-1.5 sm:text-sm">
                 <span className="text-sm font-semibold tabular-nums sm:text-base">{peso.format(nightlyRate)}</span>
                 {" / night"}
@@ -234,7 +240,7 @@ export function RoomCarousel() {
       </div>
 
       <p role="status" aria-live={autoplay ? "off" : "polite"} className="sr-only">
-        Room {selectedRoom.number} of {rooms.length}, {peso.format(selectedRoom.nightlyRate)} per night
+        Room {selectedRoom.number} of {rooms.length}, {selectedRoom.name}, {selectedRoom.guests} guests, {peso.format(selectedRoom.nightlyRate)} per night
       </p>
     </Carousel>
   );

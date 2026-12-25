@@ -39,17 +39,53 @@ body {
   padding-right: var(--page-gutter-right);
 }
 
+.hero-carousel {
+  --hero-height: calc(100svh * 5 / 6);
+  background: white;
+}
+
 .hero-slider .slick-list {
+  overflow: visible;
   touch-action: pan-y pinch-zoom;
+}
+
+.hero-slider .slick-track {
+  /* Slick estimates the track width from the viewport, which varies independently of the photos. */
+  width: max-content !important;
+}
+
+.hero-slider .slick-slide {
+  min-width: max-content;
 }
 
 .hero-slider .slick-slide > div {
   line-height: 0;
 }
 
+@keyframes hero-scroll {
+  to {
+    /* Slick renders one full set of clones on either side of the photos. */
+    translate: calc(-100% / 3) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slider .slick-track {
+    animation: hero-scroll var(--loop-duration) linear infinite;
+  }
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, clamp(20rem, 28vw, 24rem));
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));
+}
+
 .hero-caption {
   padding-block: 5rem clamp(1.25rem, 3vw, 3rem);
-  background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));
   text-shadow: 0 1px 5px rgb(0 0 0 / 80%);
 }
 
@@ -58,12 +94,22 @@ body {
   text-shadow: none;
 }
 
-.hero-control {
-  transition: none;
+.contact-link {
+  @apply inline-flex min-h-12 w-fit items-center gap-3 rounded-full px-3 text-tide tabular-nums;
 }
 
-.hero-control:active {
-  background: rgb(255 255 255 / 24%);
+a.contact-link {
+  touch-action: manipulation;
+}
+
+.contact-link:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+a.contact-link:active {
+  color: white;
+  background: var(--color-lagoon);
 }
 
 .tap-control {
@@ -80,7 +126,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-link,
-  .hero-control,
+  .contact-link,
   .carousel-arrow,
   .calendar-day,
   .calendar-arrow {
@@ -88,7 +134,7 @@ body {
   }
 
   .hero-link:active:not(:focus-visible),
-  .hero-control:active,
+  .contact-link:active:not(:focus-visible),
   .carousel-arrow:active:not(:disabled),
   .calendar-day:active,
   .calendar-arrow:active[aria-disabled="false"] {
@@ -115,7 +161,6 @@ body {
 }
 
 .hero-link:focus-visible,
-.hero-control:focus-visible,
 .carousel-arrow:focus-visible {
   outline-color: white;
   box-shadow: 0 0 0 3px var(--color-ink);
@@ -132,8 +177,9 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hero-control:hover {
-    background: rgb(255 255 255 / 16%);
+  a.contact-link:hover {
+    color: white;
+    background: var(--color-lagoon);
   }
 
   .carousel-arrow:hover:not(:disabled) {
