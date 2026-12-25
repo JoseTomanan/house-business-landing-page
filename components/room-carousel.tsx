@@ -45,9 +45,7 @@ const peso = new Intl.NumberFormat("en-PH", {
 });
 
 const arrowClass =
-  "carousel-arrow tap-control static size-11 cursor-pointer translate-x-0 translate-y-0 rounded-full bg-paper p-0 text-ink shadow-none transition-none hover:bg-paper hover:text-ink";
-
-const rotationDelay = 6500;
+  "carousel-arrow tap-control static size-11 cursor-pointer translate-x-0 translate-y-0 rounded-full bg-paper p-0 text-ink shadow-none hover:bg-paper hover:text-ink";
 
 const carouselOptions = {
   loop: true,
@@ -65,9 +63,17 @@ function useCarouselSelection() {
       setSelectedIndex(carousel.selectedScrollSnap());
     }
 
+    function settleReducedSwipe(carousel: NonNullable<CarouselApi>) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        carousel.scrollTo(carousel.selectedScrollSnap(), true);
+      }
+    }
+
     updateSelection(api);
     api.on("select", updateSelection).on("reInit", updateSelection);
+    api.on("pointerUp", settleReducedSwipe);
     return () => {
+      api.off("pointerUp", settleReducedSwipe);
       api.off("select", updateSelection).off("reInit", updateSelection);
     };
   }, [api]);
@@ -75,13 +81,14 @@ function useCarouselSelection() {
   return { api, setApi, selectedIndex };
 }
 
-function RoomGallery({ number, photos }: (typeof rooms)[number]) {
+function RoomGallery({ number, photos, pointerEntry }: (typeof rooms)[number] & { pointerEntry: boolean }) {
   const { setApi, selectedIndex } = useCarouselSelection();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const entry = pointerEntry ? "dialog-entry" : "";
 
   return (
     <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/90" />
+      <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-black/90`} />
       <Dialog.Content
         aria-describedby={undefined}
         onClick={(event) => {
@@ -89,7 +96,7 @@ function RoomGallery({ number, photos }: (typeof rooms)[number]) {
             closeRef.current?.click();
           }
         }}
-        className="room-gallery fixed inset-x-0 top-0 z-50 mx-auto flex h-dvh max-w-6xl flex-col justify-center text-white"
+        className={`${entry} room-gallery fixed inset-x-0 top-0 z-50 mx-auto flex h-dvh max-w-6xl flex-col justify-center text-white`}
       >
         <Carousel
           aria-label={`Room ${number} photos`}
@@ -135,49 +142,18 @@ function RoomGallery({ number, photos }: (typeof rooms)[number]) {
 }
 
 export function RoomCarousel() {
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const { api, setApi, selectedIndex } = useCarouselSelection();
-  const [autoplay, setAutoplay] = useState(true);
-
-  useEffect(() => {
-    if (!api) return;
-    api.on("pointerDown", stopAutoplay);
-    return () => {
-      api.off("pointerDown", stopAutoplay);
-    };
-  }, [api]);
-
-  useEffect(() => {
-    if (!api || !autoplay) return;
-
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const timer = window.setInterval(() => {
-      if (document.hidden || motion.matches) return;
-      if (hover.matches && carouselRef.current?.matches(":hover")) return;
-
-      api.scrollNext();
-    }, rotationDelay);
-
-    return () => window.clearInterval(timer);
-  }, [api, autoplay]);
-
-  function stopAutoplay() {
-    setAutoplay(false);
-  }
-
+  const { setApi, selectedIndex } = useCarouselSelection();
+  const [pointerEntry, setPointerEntry] = useState(false);
   const selectedRoom = rooms[selectedIndex];
 
   return (
     <Carousel
-      ref={carouselRef}
       aria-label="Browse rooms"
       className="min-w-0"
       opts={carouselOptions}
       setApi={setApi}
-      onFocusCapture={stopAutoplay}
     >
-      <div className="group/rooms relative isolate overflow-hidden rounded-2xl">
+      <div className="relative isolate overflow-hidden rounded-2xl">
         <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
           {rooms.map((room, index) => (
             <CarouselItem
@@ -186,8 +162,9 @@ export function RoomCarousel() {
               aria-hidden={index !== selectedIndex}
               className="pl-0"
             >
-              <Dialog.Root onOpenChange={stopAutoplay}>
+              <Dialog.Root>
                 <Dialog.Trigger
+                  onClick={(event) => setPointerEntry(event.detail > 0)}
                   aria-label={`View Room ${room.number} photos`}
                   tabIndex={index === selectedIndex ? 0 : -1}
                   className="room-photo tap-control relative block aspect-square w-full cursor-zoom-in bg-ink active:brightness-90 md:aspect-[4/3]"
@@ -203,7 +180,7 @@ export function RoomCarousel() {
                   <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 to-transparent to-[min(100%,14rem)]" />
                   <Expand aria-hidden="true" className="absolute top-4 left-4 size-5 text-white drop-shadow-md sm:top-6 sm:left-6" />
                 </Dialog.Trigger>
-                <RoomGallery {...room} />
+                <RoomGallery {...room} pointerEntry={pointerEntry} />
               </Dialog.Root>
             </CarouselItem>
           ))}
@@ -213,7 +190,7 @@ export function RoomCarousel() {
             <div
               key={number}
               aria-hidden={index !== selectedIndex}
-              className="col-start-1 row-start-1 flex items-end justify-between gap-2 opacity-100 aria-hidden:opacity-0 motion-safe:transition-opacity motion-safe:duration-180 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)] group-has-[.carousel-arrow:focus-visible]/rooms:transition-none"
+              className="col-start-1 row-start-1 flex items-end justify-between gap-2 opacity-100 aria-hidden:opacity-0"
             >
               <div className="text-shadow-md text-shadow-black/75">
                 <h3 className="font-display text-2xl leading-none sm:text-4xl">
@@ -232,13 +209,13 @@ export function RoomCarousel() {
             </div>
           ))}
         </div>
-        <div className="absolute top-3 right-3 flex gap-2 sm:top-5 sm:right-5 lg:top-6 lg:right-6" onClick={stopAutoplay}>
+        <div className="absolute top-3 right-3 flex gap-2 sm:top-5 sm:right-5 lg:top-6 lg:right-6">
           <CarouselPrevious className={arrowClass} aria-label="Previous room" />
           <CarouselNext className={arrowClass} aria-label="Next room" />
         </div>
       </div>
 
-      <p role="status" aria-live={autoplay ? "off" : "polite"} className="sr-only">
+      <p role="status" aria-live="polite" className="sr-only">
         Room {selectedRoom.number} of {rooms.length}, {selectedRoom.name}, {selectedRoom.guests} guests, {peso.format(selectedRoom.nightlyRate)} per night
       </p>
     </Carousel>

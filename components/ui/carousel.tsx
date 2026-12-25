@@ -24,8 +24,8 @@ type CarouselProps = {
 type CarouselContextProps = {
   carouselRef: ReturnType<typeof useEmblaCarousel>[0]
   api: ReturnType<typeof useEmblaCarousel>[1]
-  scrollPrev: () => void
-  scrollNext: () => void
+  scrollPrev: React.MouseEventHandler<HTMLButtonElement>
+  scrollNext: React.MouseEventHandler<HTMLButtonElement>
   canScrollPrev: boolean
   canScrollNext: boolean
 } & CarouselProps
@@ -67,12 +67,12 @@ function Carousel({
     setCanScrollNext(api.canScrollNext())
   }, [])
 
-  const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev()
+  const scrollPrev = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    api?.scrollPrev(event.detail === 0)
   }, [api])
 
-  const scrollNext = React.useCallback(() => {
-    api?.scrollNext()
+  const scrollNext = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+    api?.scrollNext(event.detail === 0)
   }, [api])
 
   const handleKeyDown = React.useCallback(

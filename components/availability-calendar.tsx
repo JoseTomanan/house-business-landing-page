@@ -80,7 +80,7 @@ export function AvailabilityCalendar() {
   const [failed, setFailed] = useState(false);
   const [monthIndex, setMonthIndex] = useState(0);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
-  const [inquiry, setInquiry] = useState<RoomNight | null>(null);
+  const [inquiry, setInquiry] = useState<(RoomNight & { pointerEntry: boolean }) | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedDate = useRef<string>(null);
@@ -166,7 +166,7 @@ export function AvailabilityCalendar() {
             className="flex min-h-lh flex-1 items-center font-semibold tracking-tight min-[360px]:text-xl sm:text-2xl"
           >
             {firstDay ? monthFormatter.format(firstDay) : (
-              <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line motion-safe:animate-pulse" />
+              <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line" />
             )}
           </h3>
           {months.length > 1 && (
@@ -243,7 +243,7 @@ export function AvailabilityCalendar() {
                   return (
                     <TableCell key={weekday} className={cellClassName}>
                       <div className={dayHeight + " grid place-items-center"}>
-                        {!data && <span className="size-5 rounded-md bg-line motion-safe:animate-pulse" />}
+                        {!data && <span className="size-5 rounded-md bg-line" />}
                       </div>
                     </TableCell>
                   );
@@ -336,11 +336,11 @@ export function AvailabilityCalendar() {
                                       aria-label={`Book now for Room ${room}`}
                                       aria-haspopup="dialog"
                                       className={bookNowClassName}
-                                      onClick={() => {
+                                      onClick={(event) => {
                                         cancelHover();
                                         pressedDate.current = null;
                                         setOpenDay(null);
-                                        setInquiry({ date, room });
+                                        setInquiry({ date, room, pointerEntry: event.detail > 0 });
                                       }}
                                     >
                                       <Pencil size={14} aria-hidden="true" />
@@ -400,6 +400,7 @@ export function AvailabilityCalendar() {
       {inquiry && (
         <BookingInquiryDialog
           selection={inquiry}
+          pointerEntry={inquiry.pointerEntry}
           onDismiss={() => setInquiry(null)}
           onReturnFocus={() => document.getElementById(dayButtonId(inquiry.date))?.focus()}
         />
