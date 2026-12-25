@@ -9,11 +9,13 @@ export type RoomNight = { date: string; room: RoomNumber };
 export type AvailabilityByDate = Record<string, Partial<Record<RoomNumber, Status>>>;
 
 export function getDayAvailability(rooms: AvailabilityByDate[string] = {}) {
+  if (ROOM_NUMBERS.every((room) => rooms[room] === "Available")) return "All rooms available";
+
   const hasStandardRoom = ROOM_NUMBERS.some(
     (room) => room !== BIG_ROOM_NUMBER && rooms[room] === "Available",
   );
 
-  if (hasStandardRoom) return "Available";
+  if (hasStandardRoom) return "Some rooms available";
   if (ROOM_NUMBERS.some((room) => rooms[room] == null)) return "Availability unknown";
   if (rooms[BIG_ROOM_NUMBER] === "Available") return "Big room only";
   return "No rooms available";

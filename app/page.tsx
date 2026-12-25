@@ -44,7 +44,7 @@ const contacts = [
 
 function ContactFooter() {
   return (
-    <footer className="bg-ink text-paper" aria-labelledby="contact-heading">
+    <footer id="contact" tabIndex={-1} className="bg-ink text-paper" aria-labelledby="contact-heading">
       <div className="page-shell flex flex-col items-start justify-between gap-4 py-8 lg:flex-row lg:flex-wrap lg:items-center lg:py-12">
         <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
           Contact us
@@ -119,7 +119,7 @@ export default function Home() {
                   </a>
                 </Button>
                 <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
-                  <a href={MESSENGER_URL}>
+                  <a href="#contact">
                     <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
                     Contact us
                   </a>
@@ -152,9 +152,8 @@ export default function Home() {
             <AvailabilityCalendar />
             <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between">
               <p className="text-sm leading-relaxed sm:text-base">
-                Send your room number, check-in date, and checkout date.
-                <br />
-                Management confirms availability in Messenger.
+                Send your room number, check-in date, and checkout date.{" "}
+                <span className="sm:block">Management confirms availability in Messenger.</span>
               </p>
               <Button asChild className="tap-control min-h-12 rounded-full bg-lagoon text-white hover:bg-ink sm:self-start sm:px-6 lg:self-center">
                 <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">

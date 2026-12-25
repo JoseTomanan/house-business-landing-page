@@ -38,9 +38,11 @@ test("the grid retains every calendar date in a partially covered month", () => 
 
 test("day availability distinguishes standard rooms, the big room, and missing statuses", () => {
   const closed = { 1: "Booked", 2: "Unavailable", 3: "Booked", 4: "Booked", 5: "Unavailable" };
-  assert.equal(getDayAvailability({ 2: "Available" }), "Available");
+  const open = { 1: "Available", 2: "Available", 3: "Available", 4: "Available", 5: "Available" };
+  assert.equal(getDayAvailability(open), "All rooms available");
+  assert.equal(getDayAvailability({ 2: "Available" }), "Some rooms available");
   assert.equal(getDayAvailability({ ...closed, 5: "Available" }), "Big room only");
-  assert.equal(getDayAvailability({ ...closed, 4: "Available", 5: "Available" }), "Available");
+  assert.equal(getDayAvailability({ ...closed, 4: "Available", 5: "Available" }), "Some rooms available");
   assert.equal(getDayAvailability(closed), "No rooms available");
   assert.equal(getDayAvailability({ ...closed, 5: null }), "Availability unknown");
   assert.equal(getDayAvailability({ ...closed, 4: undefined, 5: "Available" }), "Availability unknown");

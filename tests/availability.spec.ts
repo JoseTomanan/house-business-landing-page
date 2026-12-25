@@ -29,7 +29,7 @@ test("guests can check a Room Night across months with one availability load", a
   await expect(page.getByRole("heading", { name: "December 2026" })).toBeVisible();
   await expect(page.getByRole("button", { name: /December 31, 2026, Availability unknown/ })).toBeVisible();
   await page.getByRole("button", { name: "Next month" }).click();
-  await page.getByRole("button", { name: /January 1, 2027, Available/ }).click();
+  await page.getByRole("button", { name: /January 1, 2027, Some rooms available/ }).click();
 
   const rooms = page.getByRole("dialog").getByRole("listitem");
   await expect(rooms.filter({ hasText: "Room 2" }).getByText("Booked")).toBeVisible();
