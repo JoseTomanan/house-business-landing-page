@@ -21,9 +21,13 @@
 }
 
 html {
-  background-color: var(--color-ink);
+  background-color: white;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+}
+
+html[data-footer-visible] {
+  background-color: var(--color-ink);
 }
 
 body {

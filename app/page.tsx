@@ -2,6 +2,7 @@ import { ArrowDown, House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { ContactButton } from "@/components/contact-button";
+import { ContactFooter } from "@/components/contact-footer";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
 import {
@@ -43,9 +44,9 @@ const contacts = [
   },
 ];
 
-function ContactFooter() {
+function ContactSection() {
   return (
-    <footer id="contact" tabIndex={-1} className="bg-ink text-paper" aria-labelledby="contact-heading">
+    <ContactFooter>
       <div className="page-shell flex flex-col items-start justify-between gap-4 py-8 lg:flex-row lg:flex-wrap lg:items-center lg:py-12">
         <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
           Contact us
@@ -78,7 +79,7 @@ function ContactFooter() {
           })}
         </address>
       </div>
-    </footer>
+    </ContactFooter>
   );
 }
 
@@ -165,7 +166,7 @@ export default function Home() {
           </section>
         </div>
       </main>
-      <ContactFooter />
+      <ContactSection />
     </>
   );
 }
