@@ -19,7 +19,6 @@ const loopDuration = photos.length * 35;
 
 export function HeroCarousel() {
   const [paused, setPaused] = useState(false);
-  const [finished, setFinished] = useState(false);
 
   return (
     <section
@@ -27,13 +26,9 @@ export function HeroCarousel() {
       aria-roledescription="carousel"
       className="hero-carousel relative flex justify-center overflow-hidden"
       data-paused={paused || undefined}
-      data-finished={finished || undefined}
     >
       <div
         className="h-(--hero-height) w-full"
-        onAnimationEnd={(event) => {
-          if (event.animationName === "hero-scroll") setFinished(true);
-        }}
         style={{ "--loop-duration": `${loopDuration}s` } as React.CSSProperties}
       >
         <Slider
@@ -66,16 +61,14 @@ export function HeroCarousel() {
           ))}
         </Slider>
       </div>
-      {!finished && (
-        <button
-          type="button"
-          className="tap-control absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-ink/75 text-white focus-visible:outline-white motion-reduce:hidden sm:top-5 sm:right-5"
-          aria-label={paused ? "Resume house photos" : "Pause house photos"}
-          onClick={() => setPaused((current) => !current)}
-        >
-          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-        </button>
-      )}
+      <button
+        type="button"
+        className="tap-control absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-ink/75 text-white focus-visible:outline-white motion-reduce:hidden sm:top-5 sm:right-5"
+        aria-label={paused ? "Resume house photos" : "Pause house photos"}
+        onClick={() => setPaused((current) => !current)}
+      >
+        {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+      </button>
     </section>
   );
 }

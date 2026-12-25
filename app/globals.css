@@ -81,17 +81,13 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-carousel:not([data-finished]) .slick-track {
-    animation: hero-scroll var(--loop-duration) linear forwards;
+  .hero-carousel .slick-track {
+    animation: hero-scroll var(--loop-duration) linear infinite;
   }
 }
 
 .hero-carousel[data-paused] .slick-track {
   animation-play-state: paused;
-}
-
-.hero-carousel[data-finished] .slick-track {
-  translate: calc(-100% / 3) 0;
 }
 
 .hero-photo::after {
