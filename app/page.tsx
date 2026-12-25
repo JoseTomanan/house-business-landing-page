@@ -1,9 +1,77 @@
-import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
+import { ArrowDown, House, MapPin, MessageCircle, Phone } from "lucide-react";
+import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
-import { GOOGLE_MAPS_URL, HOUSE_ADDRESS, MESSENGER_URL } from "@/constants";
+import {
+  FACEBOOK_URL,
+  GOOGLE_MAPS_URL,
+  HOUSE_ADDRESS,
+  MESSENGER_URL,
+  MOBILE_NUMBER,
+  VIBER_NUMBER,
+  WHATSAPP_NUMBER,
+} from "@/constants";
 import { Button } from "@/components/ui/button";
+
+function phoneLink(prefix: string, number: string) {
+  const digits = number.replace(/[\s()-]/g, "").replace(/^\+/, "");
+  return /^\d+$/.test(digits) ? prefix + digits : undefined;
+}
+
+const contacts = [
+  { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
+  { label: "Messenger", icon: FaFacebookMessenger, href: MESSENGER_URL },
+  {
+    label: `Viber ${VIBER_NUMBER}`,
+    icon: FaViber,
+    href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER),
+  },
+  {
+    label: `WhatsApp ${WHATSAPP_NUMBER}`,
+    icon: FaWhatsapp,
+    href: phoneLink("https://wa.me/", WHATSAPP_NUMBER),
+  },
+  {
+    label: `Mobile ${MOBILE_NUMBER}`,
+    icon: Phone,
+    href: phoneLink("tel:+", MOBILE_NUMBER),
+  },
+];
+
+function ContactFooter() {
+  return (
+    <footer className="bg-ink text-paper" aria-labelledby="contact-heading">
+      <div className="page-shell flex flex-wrap items-center justify-between gap-4 py-8 lg:py-12">
+        <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
+          Contact us
+        </h2>
+        <address className="flex flex-wrap gap-2 sm:gap-4">
+          {contacts.map(({ label, icon: Icon, href }) =>
+            href ? (
+              <a
+                key={label}
+                className="contact-link tap-control"
+                href={href}
+                aria-label={label}
+                title={label}
+                target={href.startsWith("https:") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+              >
+                <Icon size={24} aria-hidden="true" />
+              </a>
+            ) : (
+              <span key={label} className="grid size-12 place-items-center text-tide/55" title={label}>
+                <Icon size={24} aria-hidden="true" />
+                <span className="sr-only">{label}</span>
+              </span>
+            ),
+          )}
+        </address>
+      </div>
+    </footer>
+  );
+}
 
 export default function Home() {
   return (
@@ -94,6 +162,7 @@ export default function Home() {
           </section>
         </div>
       </main>
+      <ContactFooter />
     </>
   );
 }
