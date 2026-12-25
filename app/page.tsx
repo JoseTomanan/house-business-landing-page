@@ -2,7 +2,7 @@ import { ArrowDown, House, MapPin, MessageCircle } from "lucide-react";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
-import { HOUSE_ADDRESS, MESSENGER_URL } from "@/constants";
+import { GOOGLE_MAPS_URL, HOUSE_ADDRESS, MESSENGER_URL } from "@/constants";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -26,10 +26,15 @@ export default function Home() {
               <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
                 Tomanan Transient House
               </h1>
-              <p className="text-balance text-xs font-semibold lg:text-sm">
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pointer-events-auto text-balance text-xs font-semibold underline-offset-4 hover:underline lg:text-sm"
+              >
                 <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
                 {HOUSE_ADDRESS}
-              </p>
+              </a>
               <div className="mt-2 flex justify-center gap-2 sm:gap-3">
                 <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
                   <a href="#availability">
