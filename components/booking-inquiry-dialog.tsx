@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { MESSENGER_URL } from "@/constants";
@@ -6,31 +6,33 @@ import type { RoomNight } from "@/lib/availability";
 
 type BookingInquiryProps = {
   selection: RoomNight;
+  pointerEntry: boolean;
   onDismiss: () => void;
   onReturnFocus: () => void;
 };
 
-export function BookingInquiryDialog({ selection: { date, room }, onDismiss, onReturnFocus }: BookingInquiryProps) {
-  const [feedback, setFeedback] = useState("");
+export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, onDismiss, onReturnFocus }: BookingInquiryProps) {
+  const [feedback, setFeedback] = useState<"copied" | "copied-pointer" | "failed" | null>(null);
+  const entry = pointerEntry ? "dialog-entry" : "";
   const message = `Greetings! I want to book Room ${room} for date ${date}.`;
   const destination = new URL(MESSENGER_URL);
   destination.searchParams.set("text", message);
 
-  async function copyMessage() {
+  async function copyMessage(animate: boolean) {
     try {
       await navigator.clipboard.writeText(message);
-      setFeedback("Copied! Paste the message in Messenger if the chat opens blank.");
+      setFeedback(animate ? "copied-pointer" : "copied");
     } catch {
-      setFeedback("Select and copy the message above, then paste it in Messenger.");
+      setFeedback("failed");
     }
   }
 
   return (
     <Dialog.Root defaultOpen onOpenChange={onDismiss}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-ink/50`} />
         <Dialog.Content
-          className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 text-ink shadow-xl"
+          className={`${entry} inquiry-card fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 text-ink shadow-xl`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             onReturnFocus();
@@ -49,14 +51,27 @@ export function BookingInquiryDialog({ selection: { date, room }, onDismiss, onR
             {message}
           </Dialog.Description>
           <p role="status" className="mb-4 text-sm text-muted-ink">
-            {feedback || "If the chat opens blank, copy this message and paste it in Messenger."}
+            {feedback === "failed"
+              ? "Select and copy the message above, then paste it in Messenger."
+              : feedback
+                ? "Copied! Paste the message in Messenger if the chat opens blank."
+                : "If the chat opens blank, copy this message and paste it in Messenger."}
           </p>
           <button
             type="button"
             className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold hover:bg-paper"
-            onClick={copyMessage}
+            onClick={(event) => copyMessage(event.detail > 0)}
           >
-            Copy message
+            <span className="relative">
+              Copy message
+              {feedback && feedback !== "failed" && (
+                <Check
+                  aria-hidden="true"
+                  size={18}
+                  className={`absolute top-1/2 left-full ml-2 -translate-y-1/2 ${feedback === "copied-pointer" ? "copy-entry" : ""}`}
+                />
+              )}
+            </span>
           </button>
           <a
             href={destination.href}

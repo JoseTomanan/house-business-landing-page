@@ -1,5 +1,7 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
+import { useState } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import Image from "next/image";
@@ -16,8 +18,15 @@ const photos = [
 const loopDuration = photos.length * 35;
 
 export function HeroCarousel() {
+  const [paused, setPaused] = useState(false);
+
   return (
-    <section aria-label="House photos" aria-roledescription="carousel" className="hero-carousel relative flex justify-center overflow-hidden">
+    <section
+      aria-label="House photos"
+      aria-roledescription="carousel"
+      className="hero-carousel relative flex justify-center overflow-hidden"
+      data-paused={paused || undefined}
+    >
       <div
         className="h-(--hero-height) w-full"
         style={{ "--loop-duration": `${loopDuration}s` } as React.CSSProperties}
@@ -52,6 +61,14 @@ export function HeroCarousel() {
           ))}
         </Slider>
       </div>
+      <button
+        type="button"
+        className="tap-control absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-ink/75 text-white focus-visible:outline-white motion-reduce:hidden sm:top-5 sm:right-5"
+        aria-label={paused ? "Resume house photos" : "Pause house photos"}
+        onClick={() => setPaused((current) => !current)}
+      >
+        {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+      </button>
     </section>
   );
 }
