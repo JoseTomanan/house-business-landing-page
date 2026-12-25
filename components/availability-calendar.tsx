@@ -31,9 +31,11 @@ const dateFormatter = new Intl.DateTimeFormat("en-PH", {
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+const bookingMark = <Pencil size={12} aria-hidden="true" className="pointer-events-none opacity-50" />;
+
 const dayStyles = {
-  "All rooms available": { color: "bg-white text-ink", mark: null },
-  "Some rooms available": { color: "bg-yellow-100 text-yellow-950", mark: null },
+  "All rooms available": { color: "bg-white text-ink", mark: bookingMark },
+  "Some rooms available": { color: "bg-yellow-100 text-yellow-950", mark: bookingMark },
   "Big room only": { color: "bg-gray-200 text-gray-800", mark: "•" },
   "No rooms available": { color: "bg-red-200 text-red-950", mark: "×" },
   "Availability unknown": { color: "bg-slate-50 text-slate-600", mark: "?" },
@@ -300,9 +302,7 @@ export function AvailabilityCalendar() {
                           <time dateTime={date} aria-hidden="true" className={isToday ? "leading-none underline underline-offset-2" : "leading-none"}>
                             {dayNumber}
                           </time>
-                          {style.mark && (
-                            <span aria-hidden="true" className="text-xs leading-none">{style.mark}</span>
-                          )}
+                          <span aria-hidden="true" className="text-xs leading-none">{style.mark}</span>
                         </button>
                       </Popover.Trigger>
                       <Popover.Portal>

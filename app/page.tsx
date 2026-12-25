@@ -1,6 +1,7 @@
 import { ArrowDown, House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { ContactButton } from "@/components/contact-button";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
 import {
@@ -118,12 +119,7 @@ export default function Home() {
                     <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
                   </a>
                 </Button>
-                <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
-                  <a href="#contact">
-                    <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
-                    Contact us
-                  </a>
-                </Button>
+                <ContactButton />
               </div>
             </div>
           </div>
