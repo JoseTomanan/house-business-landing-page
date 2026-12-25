@@ -1,8 +1,8 @@
-import { ArrowDown, House, MapPin, MessageCircle, Phone } from "lucide-react";
+import { House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
-import { ContactButton } from "@/components/contact-button";
 import { ContactFooter } from "@/components/contact-footer";
+import { HeroButtons } from "@/components/hero-buttons";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
 import {
@@ -113,15 +113,7 @@ export default function Home() {
                 <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
                 {HOUSE_ADDRESS}
               </a>
-              <div className="mt-2 flex justify-center gap-2 sm:gap-3">
-                <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
-                  <a href="#availability">
-                    Check availability
-                    <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
-                  </a>
-                </Button>
-                <ContactButton />
-              </div>
+              <HeroButtons />
             </div>
           </div>
         </div>
