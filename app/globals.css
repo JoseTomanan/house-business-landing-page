@@ -55,7 +55,8 @@ body {
 }
 
 .hero-slider .slick-slide {
-  min-width: max-content;
+  /* WebKit collapses the track if Slick's inline zero width participates in sizing. */
+  width: auto !important;
 }
 
 .hero-slider .slick-slide > div {
