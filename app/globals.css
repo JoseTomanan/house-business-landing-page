@@ -21,6 +21,7 @@
 }
 
 html {
+  background-color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
@@ -29,7 +30,11 @@ body {
   --page-width: 83rem;
   --page-gutter-left: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-left, 0px));
   --page-gutter-right: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-right, 0px));
-  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+#contact {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .page-shell {
