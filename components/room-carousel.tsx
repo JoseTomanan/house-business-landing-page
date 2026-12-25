@@ -191,7 +191,7 @@ export function RoomCarousel() {
                 <Dialog.Trigger
                   aria-label={`View Room ${room.number} photos`}
                   tabIndex={index === selectedIndex ? 0 : -1}
-                  className="room-photo tap-control relative block aspect-[4/3] w-full cursor-zoom-in bg-ink active:brightness-90"
+                  className="room-photo tap-control relative block aspect-square w-full cursor-zoom-in bg-ink active:brightness-90 md:aspect-[4/3]"
                 >
                   <Image
                     src={room.photos[0]}
