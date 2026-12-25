@@ -19,6 +19,7 @@ import {
   ROOM_4_NIGHTLY_RATE,
   ROOM_5_NIGHTLY_RATE,
 } from "@/constants";
+import { getRoomPhotos } from "@/lib/room-photos";
 
 const images = import.meta.glob<StaticImageData>("../app/room-photos/room-*.webp", {
   eager: true,
@@ -33,9 +34,7 @@ const rooms = [
   { number: 5, name: "Family Room", guests: "5–10", nightlyRate: ROOM_5_NIGHTLY_RATE },
 ].map((room) => ({
   ...room,
-  photos: ["", "a", "b", "c"]
-    .map((suffix) => images[`../app/room-photos/room-${room.number}${suffix}.webp`])
-    .filter(Boolean),
+  photos: getRoomPhotos(images, room.number),
 }));
 
 const peso = new Intl.NumberFormat("en-PH", {
