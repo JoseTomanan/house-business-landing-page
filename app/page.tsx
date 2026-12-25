@@ -56,10 +56,7 @@ export default function Home() {
                 Browse five rooms for short stays and compare nightly rates.
               </p>
             </div>
-            <div>
-              <RoomCarousel />
-              <p className="mt-3 text-sm text-muted-ink">Placeholder room photos and nightly rates.</p>
-            </div>
+            <RoomCarousel />
           </section>
 
           <section
