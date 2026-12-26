@@ -36,14 +36,18 @@ function dateKey(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
-export function getAvailabilityWindow(now: Date) {
+export function getManilaDate(now: Date) {
   const parts = manilaDate.formatToParts(now);
   const year = parts.find((part) => part.type === "year")?.value;
   const month = parts.find((part) => part.type === "month")?.value;
   const day = parts.find((part) => part.type === "day")?.value;
 
+  return `${year}-${month}-${day}`;
+}
+
+export function getAvailabilityWindow(now: Date) {
   // From here on, UTC arithmetic represents calendar dates, independent of the host timezone.
-  const date = dateFromKey(`${year}-${month}-${day}`);
+  const date = dateFromKey(getManilaDate(now));
   const nights = Array.from({ length: WINDOW_NIGHTS }, () => {
     const night = dateKey(date);
     date.setUTCDate(date.getUTCDate() + 1);
@@ -56,6 +60,21 @@ export function getAvailabilityWindow(now: Date) {
     end: nights[nights.length - 1],
     months: [...new Set(nights.map((night) => night.slice(0, 7)))],
   };
+}
+
+export function getRequestedNights(
+  { nights, months }: ReturnType<typeof getAvailabilityWindow>,
+  query: URLSearchParams,
+) {
+  if (query.size === 0) return nights;
+  if (query.size === 1 && query.get("range") === "initial") {
+    return nights.filter((night) => night.slice(0, 7) < months[2]);
+  }
+  // Membership also rejects impossible dates and non-canonical spellings.
+  const first = nights.indexOf(query.get("start") ?? "");
+  const last = nights.indexOf(query.get("end") ?? "");
+  if (query.size !== 2 || first < 0 || last < first) return null;
+  return nights.slice(first, last + 1);
 }
 
 export function getMonthDates(month: string) {

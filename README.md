@@ -100,3 +100,5 @@ npm run test:browser
 ```
 
 The calendar requests [the availability route](app/api/availability/route.ts), which reads a Google Apps Script feed covering 365 nights starting today in Manila. See the [Apps Script setup and verification guide](clasp/README.md) for workbook permissions, deployment and feed changes. [CONTEXT.md](CONTEXT.md) defines the booking terms.
+
+The default calendar loads all 365 nights on first intersection. To try the two-stage prototype locally, run `NEXT_PUBLIC_STAGED_AVAILABILITY=true npm run dev` against a compatible test feed. Playwright enables this setting and supplies fixture responses. The first request covers the current and following months. Choosing any later month starts one request for the rest of the year. Keep the flag unset for the single-request build until the [deployment checks](clasp/README.md#verify-the-prototype) pass.

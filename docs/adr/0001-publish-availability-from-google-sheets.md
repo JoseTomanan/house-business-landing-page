@@ -6,6 +6,12 @@ Management records Availability Status in column I alongside the date in column 
 
 The standalone Apps Script tracked in `clasp/` is a read-only web app. Its `GET /exec` endpoint reads evaluated values from `MASTER!A1:F` in the configured public workbook and returns normalized JSON for the calendar's 365-night window. Its deployment needs the public workbook ID only. The API returns dates and room statuses, with a generic error if the feed is unavailable or invalid. The website fetches that endpoint when a guest opens the calendar and uses the response to build the monthly matrix. The deployment is verified without signing in. [Apps Script web app documentation](https://developers.google.com/apps-script/guides/web)
 
+## Conditional two-stage read (issue #19)
+
+The default remains one full read. The prototype trades a second request for guests browsing ahead for a smaller first Sheets read. Guests who stay in the first month need only the current and following calendar months. Selecting the second or a later month triggers one read for the remaining nights. A successful range establishes coverage even if some dates have no known statuses. A new Manila day invalidates the old window on navigation.
+
+Row offsets depend on a rolling layout. Verify the header and every requested date, then use the full validated read if dates are missing or shifted. The shortcut cannot detect errors or duplicate dates outside its rows. Adoption requires Management to confirm the layout and a separate deployment to demonstrate consistently faster first-month access with acceptable later waits. The no-query path supports rollback.
+
 ## Consequences
 
 Google Sheets formula recalculation controls when source changes appear in `MASTER`. At cutover, remove any previously installed publishing trigger so the formulas retain control of the cells. Verify that a representative status change reaches `MASTER` and the deployed endpoint. Management confirms availability in Messenger.

@@ -1,7 +1,8 @@
 import { House, MapPin, MessageCircle, Phone } from "lucide-react";
-import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
+import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { ContactFooter } from "@/components/contact-footer";
+import { FaqAccordion } from "@/components/faq-accordion";
 import { HeroButtons } from "@/components/hero-buttons";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
@@ -25,15 +26,13 @@ const contacts = [
   { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
   { label: "Messenger", icon: FaFacebookMessenger, href: MESSENGER_URL },
   {
-    label: "Viber",
+    label: "Tomanan Transient House Viber",
     number: VIBER_NUMBER,
-    icon: FaViber,
     href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER),
   },
   {
-    label: "WhatsApp",
+    label: "Tomanan Transient House WhatsApp",
     number: WHATSAPP_NUMBER,
-    icon: FaWhatsapp,
     href: phoneLink("https://wa.me/", WHATSAPP_NUMBER),
   },
   {
@@ -53,12 +52,17 @@ function ContactSection() {
         </h2>
         <address className="grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 not-italic min-[820px]:flex min-[820px]:flex-wrap min-[820px]:gap-2">
           {contacts.map(({ label, icon: Icon, href, number }) => {
-            const content = (
+            const content = Icon ? (
               <>
                 <Icon size={24} aria-hidden="true" />
                 <span className="sr-only">{label}</span>
                 {number}
               </>
+            ) : (
+              <span className="flex flex-col text-sm leading-5">
+                <span className="font-semibold text-paper">{label}</span>
+                <span className="text-base">{number}</span>
+              </span>
             );
             return href ? (
               <a
@@ -78,6 +82,25 @@ function ContactSection() {
             );
           })}
         </address>
+        <div className="flex w-full flex-wrap items-center gap-4 border-t border-paper/20 pt-4 text-sm text-tide">
+          <a
+            href="https://github.com/JoseTomanan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+          >
+            <FaGithub size={18} aria-hidden="true" />
+            @JoseTomanan
+          </a>
+          <a
+            href="https://github.com/JoseTomanan/house-business-landing-page"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 hover:underline"
+          >
+            GitHub repository
+          </a>
+        </div>
       </div>
     </ContactFooter>
   );
@@ -155,6 +178,16 @@ export default function Home() {
               Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
               local time.
             </p>
+          </section>
+
+          <section
+            aria-labelledby="faqs-heading"
+            className="mx-auto mb-8 grid max-w-6xl gap-5 sm:mb-12 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
+          >
+            <h2 id="faqs-heading" className="font-display text-4xl sm:text-5xl">
+              FAQs
+            </h2>
+            <FaqAccordion />
           </section>
         </div>
       </main>

@@ -45,7 +45,7 @@ export function HeroCarousel() {
           {photos.map(({ src, alt }) => (
             // Slick needs a numeric initial width. CSS sizes the slide to its image.
             <div key={src.src} style={{ width: 0 }}>
-              <div className="hero-photo relative mx-1 h-(--hero-height)">
+              <div className="hero-photo relative mx-0.5 h-(--hero-height)">
                 <Image
                   src={src}
                   alt={alt}
