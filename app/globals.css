@@ -22,7 +22,7 @@
 }
 
 html {
-  background-color: white;
+  background-color: var(--color-paper);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
@@ -51,7 +51,7 @@ body {
 
 .hero-carousel {
   --hero-height: calc(100svh * 5 / 6);
-  background: white;
+  background: var(--color-paper);
 }
 
 .hero-slider .slick-list {
