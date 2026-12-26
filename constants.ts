@@ -24,7 +24,7 @@ export const FAQS = [
   },
   {
     question: "How do I book a room?",
-    answer: "Send us your room number, check-in date, and checkout date on Messenger. We will confirm availability and walk you through payment.",
+    answer: "Send us your room number, check-in date, and checkout date via Messenger, Viber, or WhatsApp. We will confirm availability and walk you through payment.",
   },
   {
     question: "What time can I check in and check out?",

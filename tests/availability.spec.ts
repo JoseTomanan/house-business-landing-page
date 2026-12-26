@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MESSENGER_URL } from "../constants";
+import { MESSENGER_URL, VIBER_NUMBER, WHATSAPP_NUMBER } from "../constants";
 
 const initial = {
   window: {
@@ -60,7 +60,24 @@ test("month two stays interactive while a single request loads later months", as
   await expect.poll(() => requests).toEqual([initialQuery, restQuery]);
   delayed.resolve();
   await page.getByRole("button", { name: "Book now for Room 1" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "Send booking inquiry to Messenger" })).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "Booking inquiry" });
+  await expect(dialog).toBeVisible();
+  const message = await dialog.getByText(/Room 1.*2027-01-01/).innerText();
+  const destinations = {
+    Messenger: MESSENGER_URL,
+    Viber: `viber://chat?number=%2B${VIBER_NUMBER.replace(/\D/g, "")}`,
+    WhatsApp: `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}`,
+  };
+  for (const [name, href] of Object.entries(destinations)) {
+    const link = dialog.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    const url = new URL((await link.getAttribute("href"))!);
+    expect(url.searchParams.get("text")).toBe(message);
+    url.searchParams.delete("text");
+    expect(url.href).toBe(href);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /January 1, 2027, Some rooms available/ })).toBeFocused();
 });
 
 test("guests can message management when availability fails to load", async ({ page }) => {

@@ -17,7 +17,7 @@ One **Room** for the night starting on a given date. A **Stay** includes the roo
 The price of one **Room Night**, expressed in Philippine pesos. Each **Room** has its own nightly rate.
 
 **Booking Inquiry**:
-A prospective guest's Facebook message asking to book a **Room**. An inquiry leaves the requested **Room Nights** available.
+A message from a prospective guest via Messenger, Viber, or WhatsApp asking to book a **Room**. An inquiry leaves the requested **Room Nights** available.
 
 **Confirmed Booking**:
 A reservation that the owner manually marks as booked after successful payment. Its **Room Nights** are booked once the owner records the confirmation.

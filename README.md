@@ -1,6 +1,6 @@
 # Tomanan Transient House
 
-Guests can browse five rooms in Sta. Barbara, Pangasinan, compare nightly rates, check availability and send a booking inquiry through Messenger. **An inquiry leaves the room available.** After payment, record the booking in the private Google Sheet.
+Guests can browse five rooms in Sta. Barbara, Pangasinan, compare nightly rates, check availability and send a booking inquiry through Messenger, Viber, or WhatsApp. **An inquiry leaves the room available.** After payment, record the booking in the private Google Sheet.
 
 ## Owner’s guide
 

@@ -15,12 +15,8 @@ import {
   VIBER_NUMBER,
   WHATSAPP_NUMBER,
 } from "@/constants";
+import { phoneLink } from "@/lib/phone-link";
 import { Button } from "@/components/ui/button";
-
-function phoneLink(prefix: string, number: string) {
-  const digits = number.replace(/[\s()-]/g, "").replace(/^\+/, "");
-  return /^\d+$/.test(digits) ? prefix + digits : undefined;
-}
 
 const contacts = [
   { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
@@ -165,7 +161,7 @@ export default function Home() {
             <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between">
               <p className="text-sm leading-relaxed sm:text-base">
                 Send your room number, check-in date, and checkout date.{" "}
-                <span className="sm:block">Management confirms availability in Messenger.</span>
+                <span className="sm:block">Management will confirm availability in the chat.</span>
               </p>
               <Button asChild className="tap-control min-h-12 rounded-full bg-lagoon text-white hover:bg-ink sm:self-start sm:px-6 lg:self-center">
                 <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">
