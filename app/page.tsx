@@ -1,5 +1,5 @@
 import { House, MapPin, MessageCircle, Phone } from "lucide-react";
-import { FaFacebook, FaFacebookMessenger, FaGithub, FaViber, FaWhatsapp } from "react-icons/fa6";
+import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
@@ -26,15 +26,13 @@ const contacts = [
   { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
   { label: "Messenger", icon: FaFacebookMessenger, href: MESSENGER_URL },
   {
-    label: "Viber",
+    label: "Tomanan Transient House Viber",
     number: VIBER_NUMBER,
-    icon: FaViber,
     href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER),
   },
   {
-    label: "WhatsApp",
+    label: "Tomanan Transient House WhatsApp",
     number: WHATSAPP_NUMBER,
-    icon: FaWhatsapp,
     href: phoneLink("https://wa.me/", WHATSAPP_NUMBER),
   },
   {
@@ -54,12 +52,17 @@ function ContactSection() {
         </h2>
         <address className="grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 not-italic min-[820px]:flex min-[820px]:flex-wrap min-[820px]:gap-2">
           {contacts.map(({ label, icon: Icon, href, number }) => {
-            const content = (
+            const content = Icon ? (
               <>
                 <Icon size={24} aria-hidden="true" />
                 <span className="sr-only">{label}</span>
                 {number}
               </>
+            ) : (
+              <span className="flex flex-col text-sm leading-5">
+                <span className="font-semibold text-paper">{label}</span>
+                <span className="text-base">{number}</span>
+              </span>
             );
             return href ? (
               <a
