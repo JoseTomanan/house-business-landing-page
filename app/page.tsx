@@ -1,5 +1,5 @@
 import { House, MapPin, MessageCircle, Phone } from "lucide-react";
-import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
+import { FaFacebook, FaFacebookMessenger, FaGithub, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
@@ -79,6 +79,25 @@ function ContactSection() {
             );
           })}
         </address>
+        <div className="flex w-full flex-wrap items-center gap-4 border-t border-paper/20 pt-4 text-sm text-tide">
+          <a
+            href="https://github.com/JoseTomanan"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+          >
+            <FaGithub size={18} aria-hidden="true" />
+            @JoseTomanan
+          </a>
+          <a
+            href="https://github.com/JoseTomanan/house-business-landing-page"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 hover:underline"
+          >
+            GitHub repository
+          </a>
+        </div>
       </div>
     </ContactFooter>
   );
