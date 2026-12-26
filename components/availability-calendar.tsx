@@ -297,7 +297,15 @@ export function AvailabilityCalendar() {
         </TableHeader>
         <TableBody>
           {Array.from({ length: weeksPerMonth }, (_, week) => (
-            <TableRow key={week} aria-hidden={week >= weekCount} className="border-b border-line last:border-b-0">
+            <TableRow
+              key={week}
+              aria-hidden={week >= weekCount}
+              className={
+                ready && week >= weekCount
+                  ? "border-b border-transparent bg-line last:border-b-0 [&>td]:border-r-0"
+                  : "border-b border-line last:border-b-0"
+              }
+            >
               {weekdays.map((weekday, dayIndex) => {
                 const date = dates[week * 7 + dayIndex - leadingDays];
                 const cellClassName = "border-r border-line p-0 text-center last:border-r-0";
