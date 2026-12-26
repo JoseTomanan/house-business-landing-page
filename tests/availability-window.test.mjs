@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getAvailabilityWindow, getDayAvailability, getMonthDates, parseAvailability } from "../lib/availability.ts";
+import { getRequestedNights, getAvailabilityWindow, getDayAvailability, getMonthDates, parseAvailability } from "../lib/availability.ts";
 
 test("the property's window rolls at midnight in Manila", () => {
   const beforeMidnight = getAvailabilityWindow(new Date("2026-01-31T15:59:59.999Z"));
@@ -69,5 +69,20 @@ test("the calendar rejects failed, malformed, duplicate and out-of-window data",
     { dates: [{ ...entry, date: "2026-12-23" }] },
   ]) {
     assert.throws(() => parseAvailability(feed, [night]));
+  }
+});
+
+test("the initial request ends before month three across leap day and New Year", () => {
+  for (const [instant, start, end, next] of [
+    ["2024-01-31T15:59:59Z", "2024-01-31", "2024-02-29", "2024-03-01"],
+    ["2024-01-31T16:00:00Z", "2024-02-01", "2024-03-31", "2024-04-01"],
+    ["2026-12-25T00:00:00Z", "2026-12-25", "2027-01-31", "2027-02-01"],
+  ]) {
+    const window = getAvailabilityWindow(new Date(instant));
+    const initial = getRequestedNights(window, new URLSearchParams("range=initial"));
+    assert.equal(initial[0], start);
+    assert.equal(initial.at(-1), end);
+    const rest = getRequestedNights(window, new URLSearchParams({ start: next, end: window.end }));
+    assert.deepEqual([...initial, ...rest], window.nights);
   }
 });

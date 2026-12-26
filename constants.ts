@@ -15,3 +15,19 @@ export const ROOM_2_NIGHTLY_RATE = 1_100;
 export const ROOM_3_NIGHTLY_RATE = 1_100;
 export const ROOM_4_NIGHTLY_RATE = 1_300;
 export const ROOM_5_NIGHTLY_RATE = 2_200;
+
+// Placeholder copy for the FAQs section.
+export const FAQS = [
+  {
+    question: "How do I book a room?",
+    answer: "Send us your room number, check-in date, and checkout date on Messenger. We’ll confirm availability and walk you through payment.",
+  },
+  {
+    question: "What time can I check in and check out?",
+    answer: "You can check in from 2 p.m. Please check out by noon on your departure date. Both times are local to Pangasinan.",
+  },
+  {
+    question: "Which nights should I check on the calendar?",
+    answer: "Check each night you’ll stay. For example, if you arrive on Friday and leave on Sunday, look for Friday and Saturday nights.",
+  },
+] as const satisfies readonly { question: string; answer: string }[];

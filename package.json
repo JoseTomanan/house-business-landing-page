@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test:browser": "playwright test",
-    "test": "node --test tests/availability-window.test.mjs tests/availability-endpoint.test.mjs tests/room-photos.test.mjs"
+    "test": "node --experimental-strip-types --test tests/availability-route.test.mjs tests/availability-window.test.mjs tests/availability-endpoint.test.mjs tests/room-photos.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

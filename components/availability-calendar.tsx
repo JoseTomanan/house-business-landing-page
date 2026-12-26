@@ -9,6 +9,7 @@ import {
   BIG_ROOM_NUMBER,
   dateFromKey,
   getDayAvailability,
+  getManilaDate,
   getMonthDates,
   ROOM_NUMBERS,
   type AvailabilityByDate,
@@ -63,7 +64,11 @@ const arrowClassName =
 const weeksPerMonth = 6;
 const dayHeight = "min-h-11 sm:min-h-16";
 
+const staged = process.env.NEXT_PUBLIC_STAGED_AVAILABILITY === "true";
+const initialUrl = staged ? "/api/availability?range=initial" : "/api/availability";
+
 type CalendarProps = {
+  range?: { start: string; end: string };
   window: Pick<ReturnType<typeof getAvailabilityWindow>, "start" | "end" | "months">;
   availability: AvailabilityByDate;
 };
@@ -78,7 +83,10 @@ export function AvailabilityCalendar() {
   const container = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<CalendarProps | null>(null);
   const [failed, setFailed] = useState(false);
-  const [monthIndex, setMonthIndex] = useState(0);
+  const [selectedMonth, setSelectedMonth] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [loadAhead, setLoadAhead] = useState(false);
+  const recovering = useRef(false);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
   const [inquiry, setInquiry] = useState<(RoomNight & { pointerEntry: boolean }) | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,31 +94,77 @@ export function AvailabilityCalendar() {
   const pressedDate = useRef<string>(null);
 
   useEffect(() => {
-    if (failed || !container.current) return;
-    const controller = new AbortController();
+    if (!container.current) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      fetch("/api/availability", { signal: controller.signal, cache: "no-store" })
-        .then((response) => {
-          if (!response.ok) throw new Error("Availability request failed");
-          return response.json();
-        })
-        .then(setData)
-        .catch(() => {
-          if (!controller.signal.aborted) setFailed(true);
-        });
+      setVisible(true);
     });
     observer.observe(container.current);
-    return () => {
-      observer.disconnect();
-      controller.abort();
-    };
-  }, [failed]);
+    return () => observer.disconnect();
+  }, []);
 
   const months = data?.window.months ?? [];
-  const dates = data ? getMonthDates(months[monthIndex]) : [];
-  const firstDay = data ? dateFromKey(dates[0]) : null;
+  const monthIndex = Math.max(0, months.indexOf(selectedMonth));
+  const complete = data && (!data.range || data.range.end === data.window.end);
+  const ready = data && (!data.range || months[monthIndex] <= data.range.end.slice(0, 7));
+
+  useEffect(() => {
+    if (!visible || failed || complete || (data && !loadAhead)) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    // A range derived before midnight may still be legal in the new window.
+    // Refresh once even when the server accepted it, so two snapshots never mix.
+    function refreshWindow() {
+      if (recovering.current) throw new Error("Availability window changed twice");
+      recovering.current = true;
+      setData(null);
+    }
+
+    async function load() {
+      try {
+        const remainder = data && { start: data.window.months[2] + "-01", end: data.window.end };
+        const url = remainder ? "/api/availability?" + new URLSearchParams(remainder) : initialUrl;
+        const response = await fetch(url, { signal, cache: "no-store" });
+        if (signal.aborted) return;
+        if (data && response.status === 400) return refreshWindow();
+        if (!response.ok) throw new Error("Availability request failed");
+
+        const result: CalendarProps = await response.json();
+        if (signal.aborted) return;
+        if (data && remainder) {
+          if (result.window.start !== data.window.start || result.window.end !== data.window.end) {
+            return refreshWindow();
+          }
+          if (result.range?.start !== remainder.start || result.range.end !== remainder.end) {
+            throw new Error("Unexpected availability range");
+          }
+          setData({
+            window: data.window,
+            range: { start: data.window.start, end: result.range.end },
+            availability: { ...data.availability, ...result.availability },
+          });
+          return;
+        }
+
+        if (staged && (result.range?.start !== result.window.start
+            || result.range.end !== getMonthDates(result.window.months[1]).at(-1))) {
+          throw new Error("Unexpected initial range");
+        }
+        setData(result);
+      } catch {
+        if (!signal.aborted) setFailed(true);
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [visible, failed, complete, data, loadAhead]);
+
+  const shownMonth = months[monthIndex] ?? selectedMonth;
+  const dates = shownMonth ? getMonthDates(shownMonth) : [];
+  const firstDay = shownMonth ? dateFromKey(shownMonth + "-01") : null;
   const leadingDays = firstDay?.getUTCDay() ?? 0;
   const weekCount = Math.ceil((leadingDays + dates.length) / 7);
   const canGoBack = monthIndex > 0;
@@ -152,7 +206,15 @@ export function AvailabilityCalendar() {
     if (nextMonth < 0 || nextMonth >= months.length) return;
     cancelHover();
     setOpenDay(null);
-    setMonthIndex(nextMonth);
+    setSelectedMonth(months[nextMonth]);
+    if (staged && data && getManilaDate(new Date()) !== data.window.start) {
+      setData(null);
+      setFailed(false);
+      setLoadAhead(nextMonth > 0);
+      recovering.current = true;
+    } else if (nextMonth > 0 && !complete) {
+      setLoadAhead(true);
+    }
   }
 
   return (
@@ -218,7 +280,7 @@ export function AvailabilityCalendar() {
 
       <Table
         id="availability-table"
-        aria-hidden={!data}
+        aria-hidden={!ready}
         aria-labelledby="availability-month"
         className="table-fixed border-collapse tabular-nums"
         containerProps={{ className: "rounded-xl border border-line bg-paper" }}
@@ -239,11 +301,11 @@ export function AvailabilityCalendar() {
               {weekdays.map((weekday, dayIndex) => {
                 const date = dates[week * 7 + dayIndex - leadingDays];
                 const cellClassName = "border-r border-line p-0 text-center last:border-r-0";
-                if (!data || !date) {
+                if (!data || !ready || !date) {
                   return (
                     <TableCell key={weekday} className={cellClassName}>
                       <div className={dayHeight + " grid place-items-center"}>
-                        {!data && <span className="size-5 rounded-md bg-line" />}
+                        {!ready && <span className="size-5 rounded-md bg-line" />}
                       </div>
                     </TableCell>
                   );
@@ -366,15 +428,18 @@ export function AvailabilityCalendar() {
         </TableBody>
       </Table>
 
-      {!data && (
-        <div role="status" className={failed ? "absolute inset-0 grid place-content-center bg-tide/80 text-center text-sm text-muted-ink" : "sr-only"}>
+      {!ready && (
+        <div role="status" className={failed ? "absolute inset-x-0 top-24 bottom-20 grid place-content-center bg-tide/80 text-center text-sm text-muted-ink" : "sr-only"}>
           {failed ? (
             <div className="rounded-xl border border-line bg-paper p-5">
               <p>Availability couldn’t load.</p>
               <button
                 type="button"
                 className="tap-control mt-3 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white"
-                onClick={() => setFailed(false)}
+                onClick={() => {
+                  recovering.current = false;
+                  setFailed(false);
+                }}
               >
                 Try again
               </button>

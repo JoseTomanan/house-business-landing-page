@@ -4,26 +4,74 @@ const ROOM_NUMBERS = ['1', '2', '3', '4', '5'];
 const MASTER_HEADER = ['Date', ...ROOM_NUMBERS];
 const STATUSES = new Set(['Available', 'Booked', 'Unavailable']);
 
-function doGet() {
+const READ_OPTIONS = {
+  valueRenderOption: 'UNFORMATTED_VALUE',
+  dateTimeRenderOption: 'FORMATTED_STRING',
+};
+
+function doGet(e) {
   try {
     const publicId = PropertiesService.getScriptProperties().getProperty('PUBLIC_SPREADSHEET_ID');
     if (!publicId) {
       throw new Error('Missing public workbook ID.');
     }
 
-    const { values } = Sheets.Spreadsheets.Values.get(publicId, 'MASTER!A1:F', {
-      valueRenderOption: 'UNFORMATTED_VALUE',
-      dateTimeRenderOption: 'FORMATTED_STRING',
-    });
     const today = Utilities.formatDate(new Date(), PROPERTY_TIME_ZONE, 'yyyy-MM-dd');
-    return json_({ dates: normalizeAvailability_(values, today) });
+    const parameters = e?.parameters || {};
+    const parameterCount = Object.keys(parameters).length;
+    const bounded = parameterCount > 0;
+    const lastNight = dateAfter_(today, WINDOW_NIGHTS - 1);
+    const start = bounded ? parameters.start?.[0] : today;
+    const end = bounded ? parameters.end?.[0] : lastNight;
+    if (bounded && (parameterCount !== 2
+        || parameters.start?.length !== 1 || parameters.end?.length !== 1
+        || !isDateKey_(start) || !isDateKey_(end)
+        || start < today || end < start || end > lastNight)) {
+      throw new Error('Invalid availability range.');
+    }
+    const count = daysBetween_(start, end) + 1;
+    const nights = Array.from({ length: count }, (_, index) => dateAfter_(start, index));
+    let values;
+    if (bounded) {
+      // Only trust row offsets when every requested date matches the rolling layout.
+      const first = daysBetween_(today, start) + 2;
+      values = readRange_(publicId, first, first + count - 1);
+      if (!values || values.length !== count + 1
+          || nights.some((date, index) => values[index + 1]?.[0] !== date)) {
+        values = null;
+      }
+    }
+    if (!values) {
+      values = Sheets.Spreadsheets.Values.get(publicId, 'MASTER!A1:F', READ_OPTIONS).values;
+    }
+    return json_({ dates: normalizeAvailability_(values, nights) });
   } catch {
     console.error('The public availability feed could not be read or validated.');
     return json_({ error: 'Availability unavailable.' });
   }
 }
 
-function normalizeAvailability_(values, today) {
+function daysBetween_(first, last) {
+  return (Date.parse(last) - Date.parse(first)) / 86400000;
+}
+
+function dateAfter_(start, days) {
+  return new Date(Date.parse(start) + days * 86400000).toISOString().slice(0, 10);
+}
+
+function readRange_(publicId, first, last) {
+  const service = Sheets.Spreadsheets.Values;
+  if (first === 2) {
+    return service.get(publicId, 'MASTER!A1:F' + last, READ_OPTIONS).values;
+  }
+  const { valueRanges } = service.batchGet(publicId, {
+    ...READ_OPTIONS,
+    ranges: ['MASTER!A1:F1', 'MASTER!A' + first + ':F' + last],
+  });
+  return [...(valueRanges[0].values || []), ...(valueRanges[1].values || [])];
+}
+
+function normalizeAvailability_(values, nights) {
   const [header, ...rows] = values || [];
   if (!header || header.length !== MASTER_HEADER.length
       || MASTER_HEADER.some((label, index) => String(header[index]) !== label)) {
@@ -51,13 +99,8 @@ function normalizeAvailability_(values, today) {
     roomsByDate.set(date, rooms);
   }
 
-  const date = new Date(today + 'T00:00:00Z');
   const unknown = Object.fromEntries(ROOM_NUMBERS.map(room => [room, null]));
-  return Array.from({ length: WINDOW_NIGHTS }, () => {
-    const dateKey = date.toISOString().slice(0, 10);
-    date.setUTCDate(date.getUTCDate() + 1);
-    return { date: dateKey, rooms: roomsByDate.get(dateKey) ?? unknown };
-  });
+  return nights.map(date => ({ date, rooms: roomsByDate.get(date) ?? unknown }));
 }
 
 function isDateKey_(value) {

@@ -2,6 +2,7 @@ import { House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { ContactFooter } from "@/components/contact-footer";
+import { FaqAccordion } from "@/components/faq-accordion";
 import { HeroButtons } from "@/components/hero-buttons";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
@@ -155,6 +156,16 @@ export default function Home() {
               Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
               local time.
             </p>
+          </section>
+
+          <section
+            aria-labelledby="faqs-heading"
+            className="mx-auto mb-8 grid max-w-6xl gap-5 sm:mb-12 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
+          >
+            <h2 id="faqs-heading" className="font-display text-4xl sm:text-5xl">
+              FAQs
+            </h2>
+            <FaqAccordion />
           </section>
         </div>
       </main>
