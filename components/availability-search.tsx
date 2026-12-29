@@ -145,7 +145,7 @@ function AvailabilityDialog({ availability, pointerEntry, nights, onDismiss, onR
           <Dialog.Description className="mt-1 text-sm text-muted-ink">
             {nights ? "Select a check-in date to see rooms for your entire stay." : "Select a date, then choose an available room to inquire."}
           </Dialog.Description>
-          <AvailabilityCalendar calendar={availability} nights={nights} onEdit={close} />
+          <AvailabilityCalendar calendar={availability} nights={nights} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

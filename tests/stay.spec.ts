@@ -208,10 +208,8 @@ test.describe("phone calendar", () => {
     await page.locator("#day-2027-01-01").tap();
     await expect(page.getByRole("heading", { name: "Can’t check full stay" })).toBeVisible();
     await page.getByRole("button", { name: "Back to calendar" }).tap();
-    const edit = page.getByRole("button", { name: "Edit nights" });
-    await edit.scrollIntoViewIfNeeded();
-    await expect(edit).toBeInViewport();
-    await edit.tap();
+    await expect(page.getByRole("button", { name: "Edit nights" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Close calendar" }).tap();
     await expect(submit).toBeFocused();
     await expect(input).toHaveValue("365");
   });

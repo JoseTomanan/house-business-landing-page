@@ -84,10 +84,9 @@ function dayButtonId(date: string) {
 type CalendarProps = {
   calendar: ReturnType<typeof useAvailability>;
   nights: number | null;
-  onEdit: () => void;
 };
 
-export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps) {
+export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
   const {
     data, ready, failed, retry, months, monthIndex, dates, firstDay, canGoBack, canGoForward, setLoadAhead,
   } = calendar;
@@ -451,12 +450,6 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
           );
         })}
       </ul>
-
-      {nights && (
-        <button type="button" onClick={onEdit} className="tap-control mt-3 min-h-11 rounded-full border border-line px-5 font-semibold text-lagoon active:bg-tide">
-          Edit nights
-        </button>
-      )}
 
       {detailsOpen && selection && nights && (
         <StayDetailsDialog
