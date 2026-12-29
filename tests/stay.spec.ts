@@ -108,6 +108,46 @@ test.describe("phone calendar", () => {
     contextOptions: { reducedMotion: "reduce" },
   });
 
+  test("the calendar slides from and back to the bottom edge", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await visit(page);
+    await page.evaluate(() => {
+      document.addEventListener("animationstart", (event) => {
+        if (event.target instanceof Element && event.target.matches('[role="dialog"]')) {
+          document.body.dataset.calendarMotion = event.animationName;
+        }
+      });
+    });
+    const browse = page.getByRole("button", { name: "View all availability" });
+    await browse.tap();
+    const sheet = page.getByRole("dialog");
+    await expect(page.locator("body")).toHaveAttribute("data-calendar-motion", "calendar-rise");
+    await expect(sheet).toHaveCSS("transform", "none");
+    const bounds = await sheet.boundingBox();
+    expect(bounds!.y).toBeGreaterThanOrEqual(48);
+    expect(bounds!.y + bounds!.height).toBeCloseTo(667);
+    await page.touchscreen.tap(180, 20);
+    await expect(page.locator("body")).toHaveAttribute("data-calendar-motion", "calendar-sink");
+    await expect(sheet).toHaveCount(0);
+    await expect(browse).toBeFocused();
+  });
+
+  test("stay details open centered over the calendar sheet", async ({ page }) => {
+    await visit(page);
+    await page.getByRole("button", { name: "Check availability" }).tap();
+    const date = page.locator("#day-2026-12-31");
+    await date.tap();
+    const details = page.getByRole("dialog", { name: "Stay details" });
+    await details.getByRole("button", { name: "Room 2" }).tap();
+    const bounds = await details.boundingBox();
+    expect(bounds!.x).toBeGreaterThan(0);
+    expect(bounds!.y).toBeGreaterThan(0);
+    expect(bounds!.x + bounds!.width / 2).toBeCloseTo(375 / 2);
+    expect(bounds!.y + bounds!.height / 2).toBeCloseTo(667 / 2);
+    await details.getByRole("button", { name: "Back to calendar" }).tap();
+    await expect(date).toBeFocused();
+  });
+
   test("tap, scroll and browser Back preserve the search", async ({ page }) => {
     await visit(page);
     const input = page.getByLabel("Nights", { exact: true });

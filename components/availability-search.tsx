@@ -17,6 +17,7 @@ export function AvailabilitySearch() {
   const input = useRef<HTMLInputElement>(null);
   const submit = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const [pointerEntry, setPointerEntry] = useState(false);
   const nights = Number(value);
   const valid = /^\d+$/.test(value) && nights >= 1 && nights <= 365;
   const error = submitted && !valid;
@@ -76,13 +77,20 @@ export function AvailabilitySearch() {
             </button>
           </div>
         </div>
-        <button ref={submit} type="submit" aria-haspopup="dialog" className="tap-control min-h-12 rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-ink active:bg-ink">
+        <button
+          ref={submit} type="submit" aria-haspopup="dialog"
+          className="tap-control min-h-12 rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-ink active:bg-ink"
+          onClick={(event) => setPointerEntry(event.detail > 0)}
+        >
           Check availability
         </button>
         <button
           type="button" aria-haspopup="dialog"
           className="tap-control min-h-12 rounded-full px-3 font-semibold text-lagoon underline underline-offset-4 active:bg-line"
-          onClick={(event) => open("browse", event.currentTarget)}
+          onClick={(event) => {
+            setPointerEntry(event.detail > 0);
+            open("browse", event.currentTarget);
+          }}
         >
           View all availability
         </button>
@@ -91,6 +99,7 @@ export function AvailabilitySearch() {
       {mode !== null && (
         <AvailabilityDialog
           availability={availability}
+          pointerEntry={pointerEntry}
           nights={mode === "browse" ? null : mode}
           onDismiss={() => setMode(null)}
           onReturnFocus={() => opener.current?.focus()}
@@ -102,21 +111,26 @@ export function AvailabilitySearch() {
 
 type DialogProps = {
   availability: ReturnType<typeof useAvailability>;
+  pointerEntry: boolean;
   nights: number | null;
   onDismiss: () => void;
   onReturnFocus: () => void;
 };
 
-function AvailabilityDialog({ availability, nights, onDismiss, onReturnFocus }: DialogProps) {
-  const close = useDialogBack(onDismiss);
+function AvailabilityDialog({ availability, pointerEntry, nights, onDismiss, onReturnFocus }: DialogProps) {
+  const [open, setOpen] = useState(true);
+  const close = useDialogBack(() => setOpen(false));
+  const entry = pointerEntry ? "calendar-entry" : "";
   return (
-    <Dialog.Root open onOpenChange={close}>
+    <Dialog.Root open={open} onOpenChange={close}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-ink/50`} />
         <Dialog.Content
-          className="availability-dialog fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white text-ink shadow-xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[94dvh] sm:w-[min(42rem,94vw)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+          className={`${entry} availability-dialog calendar-sheet fixed inset-x-0 bottom-0 z-50 overflow-y-auto overscroll-contain rounded-t-3xl bg-white text-ink shadow-xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[94dvh] sm:w-[min(42rem,94vw)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
+            if (open) return;
+            onDismiss();
             onReturnFocus();
           }}
         >

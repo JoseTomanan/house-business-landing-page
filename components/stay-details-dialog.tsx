@@ -30,7 +30,7 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
         <Dialog.Content
-          className="availability-dialog fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white text-ink shadow-xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[90dvh] sm:w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+          className="availability-dialog fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl bg-white text-ink shadow-xl"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             onReturnFocus();
