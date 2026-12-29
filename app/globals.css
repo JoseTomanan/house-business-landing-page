@@ -55,39 +55,24 @@ body {
   background: var(--color-paper);
 }
 
-.hero-slider .slick-list {
-  overflow: visible;
-  touch-action: pan-y pinch-zoom;
-}
-
-.hero-slider .slick-track {
-  /* Slick estimates the track width from the viewport, which varies independently of the photos. */
-  width: max-content !important;
-}
-
-.hero-slider .slick-slide {
-  /* WebKit collapses the track if Slick's inline zero width participates in sizing. */
-  width: auto !important;
-}
-
-.hero-slider .slick-slide > div {
-  line-height: 0;
+.hero-track {
+  /* Start at the middle copy so the previous photo fills wide screens. */
+  transform: translateX(calc(-100% / 3));
 }
 
 @keyframes hero-scroll {
   to {
-    /* Slick renders one full set of clones on either side of the photos. */
     translate: calc(-100% / 3) 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-carousel .slick-track {
+  .hero-carousel .hero-track {
     animation: hero-scroll var(--loop-duration) linear infinite;
   }
 }
 
-.hero-carousel[data-paused] .slick-track {
+.hero-carousel[data-paused] .hero-track {
   animation-play-state: paused;
 }
 

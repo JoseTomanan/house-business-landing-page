@@ -2,7 +2,7 @@
 
 import { ArrowDown, MessageCircle } from "lucide-react";
 import type { MouseEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { loadAvailabilityDialog } from "./load-availability-dialog";
 
 function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
   if (
@@ -28,18 +28,24 @@ function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
 export function HeroButtons() {
   return (
     <div className="mt-2 flex justify-center gap-2 sm:gap-3">
-      <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
-        <a href="#availability" onClick={scrollToSection}>
-          Check availability
-          <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
-        </a>
-      </Button>
-      <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
-        <a href="#contact" onClick={scrollToSection}>
-          <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
-          Contact us
-        </a>
-      </Button>
+      <a
+        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control bg-tide text-ink hover:bg-white"
+        href="#availability"
+        onPointerEnter={loadAvailabilityDialog}
+        onFocus={loadAvailabilityDialog}
+        onClick={scrollToSection}
+      >
+        Check availability
+        <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
+      </a>
+      <a
+        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink"
+        href="#contact"
+        onClick={scrollToSection}
+      >
+        <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
+        Contact us
+      </a>
     </div>
   );
 }

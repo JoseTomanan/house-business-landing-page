@@ -10,15 +10,15 @@ test.use({
 test("the active house photo appears on mobile WebKit", async ({ page }) => {
   await page.goto("/");
 
-  const photo = page.getByRole("region", { name: "House photos" }).locator(".slick-active img");
+  const photo = page.getByRole("region", { name: "House photos" }).getByRole("img").first();
   await expect(photo).toBeInViewport();
 });
 
 test("house photos keep moving after a full cycle and can still be paused", async ({ page }) => {
   await page.goto("/");
   const hero = page.getByRole("region", { name: "House photos" });
-  await expect(hero.locator(".slick-active img")).toBeInViewport();
-  const track = hero.locator(".slick-track");
+  await expect(hero.getByRole("img").first()).toBeInViewport();
+  const track = hero.locator(".hero-track");
   const position = () => track.evaluate((element) => element.getBoundingClientRect().x);
 
   await track.evaluate((element) => {

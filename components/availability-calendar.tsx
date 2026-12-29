@@ -4,9 +4,8 @@ import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { Popover } from "radix-ui";
 import { MESSENGER_URL } from "@/constants";
 import { useEffect, useRef, useState } from "react";
-import { StayDetailsDialog } from "./stay-details-dialog";
+import dynamic from "next/dynamic";
 import type { useAvailability } from "./use-availability";
-import { BookingInquiryDialog } from "@/components/booking-inquiry-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BIG_ROOM_NUMBER,
@@ -17,6 +16,11 @@ import {
   ROOM_NUMBERS,
   type RoomNight,
 } from "@/lib/availability";
+
+const loadStayDetails = () => import("./stay-details-dialog").then((module) => module.StayDetailsDialog);
+const loadInquiry = () => import("./booking-inquiry-dialog").then((module) => module.BookingInquiryDialog);
+const StayDetailsDialog = dynamic(loadStayDetails);
+const BookingInquiryDialog = dynamic(loadInquiry);
 
 const monthFormatter = new Intl.DateTimeFormat("en-PH", {
   timeZone: "UTC",
@@ -297,6 +301,8 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
                         aria-current={isToday ? "date" : undefined}
                         aria-haspopup={loading ? undefined : "dialog"}
                         disabled={loading}
+                        onPointerEnter={loadStayDetails}
+                        onFocus={loadStayDetails}
                         className={dayHeight + " calendar-day tap-control grid w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold disabled:cursor-wait " +
                           (highlighted ? "bg-lagoon text-white" : style.color)}
                         onClick={() => {
@@ -384,6 +390,8 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
                                       aria-label={`Book now for Room ${room}`}
                                       aria-haspopup="dialog"
                                       className={bookNowClassName}
+                                      onPointerEnter={loadInquiry}
+                                      onFocus={loadInquiry}
                                       onClick={(event) => {
                                         cancelHover();
                                         pressedDate.current = null;
