@@ -49,7 +49,7 @@ export function HeroCarousel() {
                 <Image
                   src={src}
                   alt={alt}
-                  sizes={`${Math.ceil(100 * 5 / 6 * src.width / src.height)}svh`}
+                  sizes={`clamp(${18 * src.width / src.height}rem, ${Math.ceil(34 * src.width / src.height)}vw, ${29 * src.width / src.height}rem)`}
                   preload={src === house}
                   loading={src === house ? undefined : "eager"}
                   draggable={false}

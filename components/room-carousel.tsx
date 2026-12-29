@@ -1,6 +1,6 @@
 "use client";
 
-import { Expand, Users, X } from "lucide-react";
+import { X } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
@@ -141,83 +141,37 @@ function RoomGallery({ number, photos, pointerEntry }: (typeof rooms)[number] & 
   );
 }
 
-export function RoomCarousel() {
-  const { setApi, selectedIndex } = useCarouselSelection();
+export function RoomList() {
   const [pointerEntry, setPointerEntry] = useState(false);
-  const selectedRoom = rooms[selectedIndex];
 
   return (
-    <Carousel
-      aria-label="Browse rooms"
-      className="min-w-0"
-      opts={carouselOptions}
-      setApi={setApi}
-    >
-      <div className="relative isolate overflow-hidden rounded-2xl">
-        <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
-          {rooms.map((room, index) => (
-            <CarouselItem
-              key={room.number}
-              aria-label={`Room ${room.number}`}
-              aria-hidden={index !== selectedIndex}
-              className="pl-0"
+    <ul className="grid gap-5 sm:gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      {rooms.map((room) => (
+        <li key={room.number}>
+          <Dialog.Root>
+            <Dialog.Trigger
+              onClick={(event) => setPointerEntry(event.detail > 0)}
+              aria-label={`View Room ${room.number} photos, ${room.name}, ${room.guests} guests, ${peso.format(room.nightlyRate)} per night`}
+              className="room-photo tap-control group grid w-full cursor-zoom-in grid-cols-[38%_1fr] content-center gap-x-4 text-left sm:block"
             >
-              <Dialog.Root>
-                <Dialog.Trigger
-                  onClick={(event) => setPointerEntry(event.detail > 0)}
-                  aria-label={`View Room ${room.number} photos`}
-                  tabIndex={index === selectedIndex ? 0 : -1}
-                  className="room-photo tap-control relative block aspect-square w-full cursor-zoom-in bg-ink active:brightness-90 md:aspect-[4/3]"
-                >
-                  <Image
-                    src={room.photos[0]}
-                    alt=""
-                    fill
-                    sizes="(min-width: 83rem) 48rem, (min-width: 48rem) 60vw, 90vw"
-                    className="object-cover"
-                    draggable={false}
-                  />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 to-transparent to-[min(100%,14rem)]" />
-                  <Expand aria-hidden="true" className="absolute top-4 left-4 size-5 text-white drop-shadow-md sm:top-6 sm:left-6" />
-                </Dialog.Trigger>
-                <RoomGallery {...room} pointerEntry={pointerEntry} />
-              </Dialog.Root>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="pointer-events-none absolute inset-x-4 bottom-4 grid text-white sm:inset-x-6 sm:bottom-6">
-          {rooms.map(({ number, name, guests, nightlyRate }, index) => (
-            <div
-              key={number}
-              aria-hidden={index !== selectedIndex}
-              className="col-start-1 row-start-1 flex items-end justify-between gap-2 opacity-100 aria-hidden:opacity-0"
-            >
-              <div className="text-shadow-md text-shadow-black/75">
-                <h3 className="font-display text-2xl leading-none sm:text-4xl">
-                  Room {number}
-                </h3>
-                <p className="mt-1 text-sm font-medium sm:text-lg">{name}</p>
-                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium sm:text-base">
-                  <Users aria-hidden="true" className="size-4 sm:size-5" />
-                  {guests} guests
-                </p>
-              </div>
-              <p className="inline-flex items-baseline gap-1 rounded-full bg-paper px-2.5 py-1 text-xs whitespace-nowrap text-ink sm:px-3 sm:py-1.5 sm:text-sm">
-                <span className="text-sm font-semibold tabular-nums sm:text-base">{peso.format(nightlyRate)}</span>
-                {" / night"}
-              </p>
-            </div>
-          ))}
-        </div>
-        <div className="absolute top-3 right-3 flex gap-2 sm:top-5 sm:right-5 lg:top-6 lg:right-6">
-          <CarouselPrevious className={arrowClass} aria-label="Previous room" />
-          <CarouselNext className={arrowClass} aria-label="Next room" />
-        </div>
-      </div>
-
-      <p role="status" aria-live="polite" className="sr-only">
-        Room {selectedRoom.number} of {rooms.length}, {selectedRoom.name}, {selectedRoom.guests} guests, {peso.format(selectedRoom.nightlyRate)} per night
-      </p>
-    </Carousel>
+              <Image
+                src={room.photos[0]}
+                alt=""
+                sizes="(min-width: 83rem) 14rem, (min-width: 64rem) 18vw, (min-width: 48rem) 30vw, (min-width: 40rem) 45vw, 35vw"
+                className="row-span-3 aspect-square w-full self-center object-cover group-active:brightness-90 sm:aspect-[4/3]"
+              />
+              <span className="block self-end font-semibold underline-offset-4 group-hover:underline sm:mt-3 sm:text-lg">
+                {room.name}
+              </span>
+              <span className="mt-0.5 block self-center text-sm text-muted-ink">
+                Room {room.number} · {room.guests} guests
+              </span>
+              <span className="mt-2 block">{peso.format(room.nightlyRate)} / night</span>
+            </Dialog.Trigger>
+            <RoomGallery {...room} pointerEntry={pointerEntry} />
+          </Dialog.Root>
+        </li>
+      ))}
+    </ul>
   );
 }

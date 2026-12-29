@@ -7,7 +7,7 @@
 }
 
 @theme {
-  --color-paper: #f1f5f4;
+  --color-paper: #ffffff;
   --color-ink: #172c30;
   --color-muted-ink: #456069;
   --color-lagoon: #215864;
@@ -51,7 +51,7 @@ body {
 }
 
 .hero-carousel {
-  --hero-height: calc(100svh * 5 / 6);
+  --hero-height: clamp(18rem, 34vw, 29rem);
   background: var(--color-paper);
 }
 
@@ -91,27 +91,8 @@ body {
   animation-play-state: paused;
 }
 
-.hero-photo::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: min(100%, clamp(20rem, 28vw, 24rem));
-  pointer-events: none;
-  background: linear-gradient(transparent, rgb(0 0 0 / 36%) 46%, rgb(0 0 0 / 48%));
-}
-
-.hero-caption {
-  padding-block: 5rem clamp(1.25rem, 3vw, 3rem);
-  text-shadow: 0 1px 5px rgb(0 0 0 / 80%);
-}
-
-.hero-link {
-  @apply pointer-events-auto min-h-11 gap-1 rounded-full px-2 text-sm font-semibold sm:min-h-12 sm:gap-2 sm:px-4 lg:min-h-14 lg:px-6 lg:text-base;
-  text-shadow: none;
-}
-
 .contact-link {
-  @apply inline-flex min-h-12 w-fit items-center gap-3 rounded-full px-3 text-tide tabular-nums;
+  @apply inline-flex min-h-11 items-center text-tide tabular-nums underline-offset-4 hover:underline;
 }
 
 a.contact-link {
@@ -296,8 +277,8 @@ a.contact-link:active {
 }
 
 .room-photo.tap-control:focus-visible {
-  outline: 3px solid white;
-  outline-offset: -5px;
+  outline: 2px solid var(--color-lagoon);
+  outline-offset: 3px;
 }
 
 .tap-control.calendar-day:focus-visible,
@@ -330,7 +311,6 @@ a.contact-link:active {
 
   a.contact-link:hover {
     color: white;
-    background: var(--color-lagoon);
   }
 
   .carousel-arrow:hover:not(:disabled) {

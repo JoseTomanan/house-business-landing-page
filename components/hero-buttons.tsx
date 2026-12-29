@@ -1,8 +1,6 @@
 "use client";
 
-import { ArrowDown, MessageCircle } from "lucide-react";
 import type { MouseEvent } from "react";
-import { Button } from "@/components/ui/button";
 
 function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
   if (
@@ -27,19 +25,17 @@ function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
 
 export function HeroButtons() {
   return (
-    <div className="mt-2 flex justify-center gap-2 sm:gap-3">
-      <Button asChild className="hero-link tap-control bg-tide text-ink hover:bg-white">
-        <a href="#availability" onClick={scrollToSection}>
-          Check availability
-          <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
-        </a>
-      </Button>
-      <Button asChild className="hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink">
-        <a href="#contact" onClick={scrollToSection}>
-          <MessageCircle className="size-4 sm:size-5" aria-hidden="true" />
-          Contact us
-        </a>
-      </Button>
-    </div>
+    <nav className="flex items-center justify-between gap-5 text-sm font-semibold sm:justify-start sm:gap-8 sm:text-base">
+      <a className="tap-control py-3 underline-offset-4 hover:underline" href="#contact" onClick={scrollToSection}>
+        Contact us
+      </a>
+      <a
+        className="hero-link tap-control rounded-md bg-lagoon px-5 py-3 text-white hover:bg-ink"
+        href="#availability"
+        onClick={scrollToSection}
+      >
+        Check availability
+      </a>
+    </nav>
   );
 }

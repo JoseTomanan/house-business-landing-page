@@ -1,11 +1,10 @@
-import { House, MapPin, MessageCircle, Phone } from "lucide-react";
-import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
+import { MapPin } from "lucide-react";
 import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { HeroButtons } from "@/components/hero-buttons";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { RoomCarousel } from "@/components/room-carousel";
+import { RoomList } from "@/components/room-carousel";
 import {
   FACEBOOK_URL,
   GOOGLE_MAPS_URL,
@@ -22,172 +21,74 @@ function phoneLink(prefix: string, number: string) {
 }
 
 const contacts = [
-  { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
-  { label: "Messenger", icon: FaFacebookMessenger, href: MESSENGER_URL },
-  {
-    label: "Tomanan Transient House Viber",
-    number: VIBER_NUMBER,
-    href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER),
-  },
-  {
-    label: "Tomanan Transient House WhatsApp",
-    number: WHATSAPP_NUMBER,
-    href: phoneLink("https://wa.me/", WHATSAPP_NUMBER),
-  },
-  {
-    label: "Mobile",
-    number: MOBILE_NUMBER,
-    icon: Phone,
-    href: phoneLink("tel:+", MOBILE_NUMBER),
-  },
+  { label: MOBILE_NUMBER, href: phoneLink("tel:+", MOBILE_NUMBER) },
+  { label: "Messenger", href: MESSENGER_URL },
+  { label: "Viber", href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER) },
+  { label: "WhatsApp", href: phoneLink("https://wa.me/", WHATSAPP_NUMBER) },
+  { label: "Facebook", href: FACEBOOK_URL },
 ];
-
-function ContactSection() {
-  return (
-    <ContactFooter>
-      <div className="page-shell flex flex-col items-start justify-between gap-4 py-8 lg:flex-row lg:flex-wrap lg:items-center lg:py-12">
-        <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
-          Contact us
-        </h2>
-        <address className="grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 not-italic min-[820px]:flex min-[820px]:flex-wrap min-[820px]:gap-2">
-          {contacts.map(({ label, icon: Icon, href, number }) => {
-            const content = Icon ? (
-              <>
-                <Icon size={24} aria-hidden="true" />
-                <span className="sr-only">{label}</span>
-                {number}
-              </>
-            ) : (
-              <span className="flex flex-col text-sm leading-5">
-                <span className="font-semibold text-paper">{label}</span>
-                <span className="text-base">{number}</span>
-              </span>
-            );
-            return href ? (
-              <a
-                key={label}
-                className={number ? "contact-link col-span-2" : "contact-link"}
-                href={href}
-                title={label}
-                target={href.startsWith("https:") ? "_blank" : undefined}
-                rel="noopener noreferrer"
-              >
-                {content}
-              </a>
-            ) : (
-              <span key={label} className="contact-link col-span-2" title={label}>
-                {content}
-              </span>
-            );
-          })}
-        </address>
-        <div className="flex w-full flex-wrap items-center gap-4 border-t border-paper/20 pt-4 text-sm text-tide">
-          <a
-            href="https://github.com/JoseTomanan"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
-          >
-            <FaGithub size={18} aria-hidden="true" />
-            @JoseTomanan
-          </a>
-          <a
-            href="https://github.com/JoseTomanan/house-business-landing-page"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline-offset-4 hover:underline"
-          >
-            GitHub repository
-          </a>
-        </div>
-      </div>
-    </ContactFooter>
-  );
-}
 
 export default function Home() {
   return (
     <>
-      <header className="page-shell flex items-center gap-3 py-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tide text-lagoon sm:size-9">
-          <House size={18} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <span className="text-sm font-semibold tracking-wide">Tomanan Transient House</span>
-      </header>
-
-      <main>
-        <div className="relative isolate overflow-hidden bg-ink">
-          <HeroCarousel />
-          <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
-            <div className="page-shell flex flex-col items-center gap-2 sm:gap-3">
-              <p className="text-sm font-medium tracking-wide text-tide sm:text-lg lg:text-xl">
-                Clean. Comfortable. Convenient.
-              </p>
-              <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
-                Tomanan Transient House
-              </h1>
-              <a
-                href={GOOGLE_MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pointer-events-auto text-balance text-xs font-semibold underline-offset-4 hover:underline lg:text-sm"
-              >
-                <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
-                {HOUSE_ADDRESS}
-              </a>
-              <HeroButtons />
-            </div>
+      <main className="page-shell">
+        <header className="flex flex-col gap-5 py-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h1 className="font-display text-[clamp(2rem,9.8vw,4.5rem)] leading-none tracking-tight">
+              Tomanan Transient House
+            </h1>
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-start gap-2 text-pretty text-sm text-muted-ink underline-offset-4 hover:underline sm:text-base"
+            >
+              <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {HOUSE_ADDRESS}
+            </a>
           </div>
-        </div>
+          <HeroButtons />
+        </header>
 
-        <div className="page-shell">
-          <section aria-labelledby="rooms-heading" className="grid items-center gap-5 py-6 sm:gap-8 sm:py-8 md:grid-cols-[1fr_2fr] lg:gap-12 lg:py-10">
-            <div>
-              <h2 id="rooms-heading" className="font-display text-4xl sm:text-5xl">Rooms</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-ink sm:text-base">
-                Browse five rooms for short stays and compare nightly rates.
-              </p>
-            </div>
-            <RoomCarousel />
-          </section>
+        <HeroCarousel />
 
-          <section
-            id="availability"
-            aria-labelledby="availability-heading"
-            tabIndex={-1}
-            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide p-4 sm:mb-12 sm:p-8"
-          >
-            <AvailabilitySearch />
-            <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <p className="text-sm leading-5 sm:text-base">
-                You can include your guest count.{" "}
-                <span className="sm:block">We’ll confirm availability in Messenger.</span>
-              </p>
-              <a
-                href={MESSENGER_URL} target="_blank" rel="noopener noreferrer"
-                className="tap-control inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-sm font-semibold text-lagoon underline underline-offset-4 active:bg-line lg:self-center"
-              >
-                <MessageCircle className="size-5" aria-hidden="true" />
-                Message us on Facebook
-              </a>
-            </div>
-            <p className="text-sm leading-5 text-muted-ink sm:mt-5 sm:border-t sm:border-line sm:pt-4">
-              Check-in from 2 p.m. · Checkout by noon (Philippine time)
-            </p>
-          </section>
+        <section aria-labelledby="rooms-heading" className="py-9 sm:py-14">
+          <h2 id="rooms-heading" className="mb-5 font-display text-4xl sm:mb-7 sm:text-5xl">Rooms</h2>
+          <RoomList />
+        </section>
 
-          <section
-            aria-labelledby="faqs-heading"
-            className="mx-auto mb-8 grid max-w-6xl gap-5 sm:mb-12 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
-          >
-            <h2 id="faqs-heading" className="font-display text-4xl sm:text-5xl">
-              FAQs
-            </h2>
-            <FaqAccordion />
-          </section>
-        </div>
+        <section
+          id="availability"
+          aria-labelledby="availability-heading"
+          tabIndex={-1}
+          className="scroll-mt-4 border-y border-line py-8 sm:py-12"
+        >
+          <AvailabilitySearch />
+        </section>
+
+        <section aria-labelledby="faqs-heading" className="grid gap-5 py-9 sm:py-14 md:grid-cols-[1fr_2fr]">
+          <h2 id="faqs-heading" className="font-display text-4xl sm:text-5xl">FAQs</h2>
+          <FaqAccordion />
+        </section>
       </main>
-      <ContactSection />
+      <ContactFooter>
+        <div className="page-shell grid gap-4 py-9 sm:py-12 md:grid-cols-[1fr_2fr]">
+          <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">Contact us</h2>
+          <address className="flex flex-wrap items-center gap-x-6 not-italic">
+            {contacts.map(({ label, href }) => (
+              <a
+                key={label}
+                className="contact-link"
+                href={href}
+                target={href?.startsWith("https:") ? "_blank" : undefined}
+                rel="noopener noreferrer"
+              >
+                {label}
+              </a>
+            ))}
+          </address>
+        </div>
+      </ContactFooter>
     </>
   );
 }
