@@ -1,6 +1,6 @@
 import { House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
-import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { HeroButtons } from "@/components/hero-buttons";
@@ -16,7 +16,6 @@ import {
   WHATSAPP_NUMBER,
 } from "@/constants";
 import { phoneLink } from "@/lib/phone-link";
-import { Button } from "@/components/ui/button";
 
 const contacts = [
   { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
@@ -152,27 +151,24 @@ export default function Home() {
             id="availability"
             aria-labelledby="availability-heading"
             tabIndex={-1}
-            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide px-4 py-6 sm:mb-12 sm:px-8 sm:py-8"
+            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide p-4 sm:mb-12 sm:p-8"
           >
-            <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
-              Availability
-            </h2>
-            <AvailabilityCalendar />
-            <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <p className="text-sm leading-relaxed sm:text-base">
-                Send your room number, check-in date, and checkout date.{" "}
-                <span className="sm:block">Management will confirm availability in the chat.</span>
+            <AvailabilitySearch />
+            <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
+              <p className="text-sm leading-5 sm:text-base">
+                You can include your guest count.{" "}
+                <span className="sm:block">We’ll confirm availability in the chat.</span>
               </p>
-              <Button asChild className="tap-control min-h-12 rounded-full bg-lagoon text-white hover:bg-ink sm:self-start sm:px-6 lg:self-center">
-                <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle className="size-5" aria-hidden="true" />
-                  Message us on Facebook
-                </a>
-              </Button>
+              <a
+                href={MESSENGER_URL} target="_blank" rel="noopener noreferrer"
+                className="tap-control inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-sm font-semibold text-lagoon underline underline-offset-4 active:bg-line lg:self-center"
+              >
+                <MessageCircle className="size-5" aria-hidden="true" />
+                Message us on Facebook
+              </a>
             </div>
-            <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted-ink">
-              Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
-              local time.
+            <p className="text-sm leading-5 text-muted-ink sm:mt-5 sm:border-t sm:border-line sm:pt-4">
+              Check-in from 2 p.m. · Checkout by noon (Philippine time)
             </p>
           </section>
 

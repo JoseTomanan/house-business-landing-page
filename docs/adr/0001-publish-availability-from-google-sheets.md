@@ -8,7 +8,7 @@ The standalone Apps Script tracked in `clasp/` is a read-only web app. Its `GET 
 
 ## Conditional two-stage read (issue #19)
 
-The default remains one full read. The prototype trades a second request for guests browsing ahead for a smaller first Sheets read. Guests who stay in the first month need only the current and following calendar months. Selecting the second or a later month triggers one read for the remaining nights. A successful range establishes coverage even if some dates have no known statuses. A new Manila day invalidates the old window on navigation.
+The default remains one full read. The prototype trades a second request for guests browsing ahead for a smaller first Sheets read. Selecting the second or a later month triggers one read for the remaining nights. A stay search also triggers this read when a check-in in the first month needs coverage beyond the initial two months (#22). A successful range establishes coverage even if some dates have no known statuses. A new Manila day invalidates the old window on navigation.
 
 Row offsets depend on a rolling layout. Verify the header and every requested date, then use the full validated read if dates are missing or shifted. The shortcut cannot detect errors or duplicate dates outside its rows. Adoption requires Management to confirm the layout and a separate deployment to demonstrate consistently faster first-month access with acceptable later waits. The no-query path supports rollback.
 

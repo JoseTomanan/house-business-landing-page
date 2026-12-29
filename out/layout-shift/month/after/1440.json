@@ -1,0 +1,239 @@
+{
+  "cls": 0.0006656560701597865,
+  "positions": [
+    [
+      [
+        400,
+        200.25,
+        186,
+        32
+      ],
+      [
+        996,
+        194.25,
+        44,
+        44
+      ],
+      [
+        401,
+        239.25,
+        638,
+        429.5
+      ],
+      [
+        400,
+        685.75,
+        640,
+        48
+      ],
+      [
+        553.65625,
+        -25,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        400,
+        200.25,
+        186,
+        32
+      ],
+      [
+        996,
+        194.25,
+        44,
+        44
+      ],
+      [
+        401,
+        239.25,
+        638,
+        429.5
+      ],
+      [
+        400,
+        685.75,
+        640,
+        48
+      ],
+      [
+        553.65625,
+        -25,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        400,
+        200.25,
+        186,
+        32
+      ],
+      [
+        996,
+        194.25,
+        44,
+        44
+      ],
+      [
+        401,
+        239.25,
+        638,
+        429.5
+      ],
+      [
+        400,
+        685.75,
+        640,
+        48
+      ],
+      [
+        553.65625,
+        -25,
+        1,
+        1
+      ]
+    ]
+  ],
+  "shifts": [
+    {
+      "t": 3340.099999997765,
+      "value": 0.0002313335905349794,
+      "input": false,
+      "phase": "load",
+      "sources": [
+        {
+          "path": "SECTION#availability.mx-auto.mb-8.max-w-6xl>H2#availability-heading.font-display.text-4xl.sm:text-5xl>#text#.",
+          "interactive": false,
+          "from": {
+            "x": 175,
+            "y": 44,
+            "width": 1089,
+            "height": 63,
+            "top": 44,
+            "right": 1264,
+            "bottom": 107,
+            "left": 175
+          },
+          "to": {
+            "x": 175,
+            "y": 40,
+            "width": 1089,
+            "height": 63,
+            "top": 40,
+            "right": 1264,
+            "bottom": 103,
+            "left": 175
+          }
+        },
+        {
+          "path": "SECTION#.mx-auto.mb-8.grid>H2#faqs-heading.font-display.text-4xl.sm:text-5xl>#text#.",
+          "interactive": false,
+          "from": {
+            "x": 144,
+            "y": 454.75,
+            "width": 368,
+            "height": 63,
+            "top": 454.75,
+            "right": 512,
+            "bottom": 517.75,
+            "left": 144
+          },
+          "to": {
+            "x": 144,
+            "y": 450.75,
+            "width": 368,
+            "height": 63,
+            "top": 450.75,
+            "right": 512,
+            "bottom": 513.75,
+            "left": 144
+          }
+        },
+        {
+          "path": "DIV#.page-shell.flex.flex-col>H2#contact-heading.font-display.text-4xl.sm:text-5xl>#text#.",
+          "interactive": false,
+          "from": {
+            "x": 128,
+            "y": 856.75,
+            "width": 224.109375,
+            "height": 43.25,
+            "top": 856.75,
+            "right": 352.109375,
+            "bottom": 900,
+            "left": 128
+          },
+          "to": {
+            "x": 128,
+            "y": 852.75,
+            "width": 170.21875,
+            "height": 47.25,
+            "top": 852.75,
+            "right": 298.21875,
+            "bottom": 900,
+            "left": 128
+          }
+        }
+      ]
+    },
+    {
+      "t": 3674,
+      "value": 0.00043432247962480716,
+      "input": false,
+      "phase": "load",
+      "sources": [
+        {
+          "path": "FOOTER#contact.bg-ink.text-paper>DIV#.page-shell.flex.flex-col>ADDRESS#.grid.grid-cols-[3rem_1fr].gap-x-2",
+          "interactive": false,
+          "from": {
+            "x": 473.28125,
+            "y": 860.75,
+            "width": 838.71875,
+            "height": 39.25,
+            "top": 860.75,
+            "right": 1312,
+            "bottom": 900,
+            "left": 473.28125
+          },
+          "to": {
+            "x": 493.015625,
+            "y": 860.75,
+            "width": 818.984375,
+            "height": 39.25,
+            "top": 860.75,
+            "right": 1312,
+            "bottom": 900,
+            "left": 493.015625
+          }
+        },
+        {
+          "path": "DIV#.mt-3>FORM#.mt-5.flex.flex-wrap>BUTTON#.tap-control.min-h-12.rounded-full",
+          "interactive": false,
+          "from": {
+            "x": 566.484375,
+            "y": 178,
+            "width": 166.578125,
+            "height": 48,
+            "top": 178,
+            "right": 733.0625,
+            "bottom": 226,
+            "left": 566.484375
+          },
+          "to": {
+            "x": 570.21875,
+            "y": 178,
+            "width": 169.484375,
+            "height": 48,
+            "top": 178,
+            "right": 739.703125,
+            "bottom": 226,
+            "left": 570.21875
+          }
+        }
+      ]
+    }
+  ]
+}
