@@ -11,6 +11,8 @@ const availability = {
   "2026-12-31": { ...closed, 2: "Available", 4: "Available" },
   "2027-01-01": { ...open, 1: "Booked" },
   "2027-01-02": closed,
+  "2027-01-03": { ...closed, 1: "Available" },
+  "2027-01-04": { ...closed, 3: "Available" },
   "2027-01-31": open,
   "2027-02-01": open,
 };
@@ -48,6 +50,7 @@ test("search matches the entire stay and shares one message and room estimate", 
   const submit = page.getByRole("button", { name: "Check availability" });
   await submit.press("Enter");
   const start = page.getByRole("button", { name: /December 31, 2026, Some rooms available/ });
+  await expect(start).toHaveClass(/bg-white/);
   await start.press("Enter");
   await expect(page.getByRole("button", { name: /^Room / })).toHaveCount(2);
   const details = page.getByRole("dialog", { name: "Stay details" });
@@ -91,6 +94,21 @@ test("search matches the entire stay and shares one message and room estimate", 
   ] : ["/api/availability"]);
 });
 
+test("yellow check-ins explain when guests need to switch rooms", async ({ page }) => {
+  await visit(page);
+  await page.getByLabel("Nights", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Check availability" }).click();
+  await page.getByRole("button", { name: "Next month" }).click();
+  const date = page.locator("#day-2027-01-03");
+  await expect(date).toHaveAccessibleName(/Room switch required/);
+  await expect(date).toHaveClass(/bg-yellow-100/);
+  await expect(page.getByLabel("Availability legend")).toContainText("Room switch required");
+  await date.click();
+  const details = page.getByRole("dialog", { name: "Room switch required" });
+  await expect(details).toContainText("switch rooms during your stay");
+  await expect(details.getByRole("button", { name: /^Room / })).toHaveCount(0);
+});
+
 test("browse bypasses validation and restores the opener", async ({ page }) => {
   await visit(page);
   const field = page.getByLabel("Nights", { exact: true });
@@ -102,6 +120,7 @@ test("browse bypasses validation and restores the opener", async ({ page }) => {
   }
   const browse = page.getByRole("button", { name: "View all availability" });
   await browse.click();
+  await expect(page.locator("#day-2026-12-31")).toHaveClass(/bg-white/);
   await page.locator("#day-2026-12-31").click();
   await page.getByRole("button", { name: "Book now for Room 2" }).click();
   await expect(page.getByRole("link", { name: "Open Messenger" })).toHaveAttribute("href", /Room.*2.*2026-12-31/);

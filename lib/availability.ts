@@ -77,7 +77,13 @@ export function getStayAvailability(checkIn: string, nights: number, data: Avail
     return { ...result, status: "Big room only" } as const;
   }
   if (rooms.length) return { ...result, status: "Some rooms available" } as const;
-  return { ...result, status: unknown ? "Availability unknown" : "No match" } as const;
+  if (unknown) return { ...result, status: "Availability unknown" } as const;
+
+  // Every room has a confirmed block. A switch works only if every night is covered.
+  if (occupied.every((day) => ROOM_NUMBERS.some((room) => day?.[room] === "Available"))) {
+    return { ...result, status: "Room switch required" } as const;
+  }
+  return { ...result, status: "No match" } as const;
 }
 
 export type Stay = ReturnType<typeof getStayAvailability>;

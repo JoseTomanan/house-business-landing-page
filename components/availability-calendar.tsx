@@ -37,7 +37,7 @@ const bookingMark = <Pencil size={12} aria-hidden="true" className="pointer-even
 
 const dayStyles = {
   "All rooms available": { color: "bg-white text-ink", mark: bookingMark },
-  "Some rooms available": { color: "bg-yellow-100 text-yellow-950", mark: bookingMark },
+  "Some rooms available": { color: "bg-white text-ink", mark: bookingMark },
   "Big room only": { color: "bg-gray-200 text-gray-800", mark: "•" },
   "No rooms available": { color: "bg-red-200 text-red-950", mark: "×" },
   "Availability unknown": { color: "bg-slate-50 text-slate-600", mark: "?" },
@@ -68,6 +68,7 @@ const dayHeight = "min-h-11 sm:min-h-16";
 const stayStyles = {
   "All rooms available": dayStyles["All rooms available"],
   "Some rooms available": dayStyles["Some rooms available"],
+  "Room switch required": { color: "bg-yellow-100 text-yellow-950", mark: "⇄" },
   "Big room only": dayStyles["Big room only"],
   "No match": dayStyles["No rooms available"],
   "Availability unknown": dayStyles["Availability unknown"],
@@ -111,7 +112,9 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
   }
   const results = [...stays.values()];
   const pending = results.some((stay) => stay.status === "Loading");
-  const empty = results.length > 0 && !pending && results.every((stay) => !stay.rooms.length);
+  const empty = results.length > 0 && !pending && results.every(
+    (stay) => !stay.rooms.length && stay.status !== "Room switch required",
+  );
 
   useEffect(() => {
     if (pending) setLoadAhead(true);
@@ -440,17 +443,21 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
       )}
 
       <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink sm:text-sm">
-        {Object.entries(nights ? stayStyles : dayStyles).map(([status, style]) => (
-          <li key={status} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={"grid size-4 place-items-center rounded-sm border border-line text-xs leading-none " + style.color}
-            >
-              {style.mark}
-            </span>
-            {status}
-          </li>
-        ))}
+        {Object.entries(nights ? stayStyles : dayStyles).map(([status, style]) => {
+          if (status === "All rooms available") return null;
+          if (status === "Room switch required" && nights === 1) return null;
+          return (
+            <li key={status} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={"grid size-4 place-items-center rounded-sm border border-line text-xs leading-none " + style.color}
+              >
+                {style.mark}
+              </span>
+              {status === "Some rooms available" ? "Rooms available" : status}
+            </li>
+          );
+        })}
       </ul>
 
       {nights && (

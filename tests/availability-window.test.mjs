@@ -17,7 +17,8 @@ test("each arrival checks the same room independently and excludes checkout", ()
     "2028-01-02": free,
     "2028-01-03": blocked,
   };
-  assert.equal(search(availability).status, "No match");
+  assert.equal(search(availability).status, "Room switch required");
+  assert.deepEqual(search(availability).rooms, []);
   assert.deepEqual(search(availability, 2, "2028-01-01").rooms, ["2"]);
   assert.equal(search(availability, 2, "2028-01-01").checkout, "2028-01-03");
   assert.equal(search(availability, 3, "2028-01-02").status, "No match");
@@ -25,6 +26,18 @@ test("each arrival checks the same room independently and excludes checkout", ()
     const single = getDayAvailability(rooms);
     assert.equal(search(availability, 1, date).status, single === "No rooms available" ? "No match" : single);
   }
+});
+
+test("a switch requires confirmed nightly coverage and no possible same-room stay", () => {
+  const availability = {
+    "2027-12-31": { ...blocked, 1: "Available", 3: undefined },
+    "2028-01-01": { ...blocked, 2: "Available", 3: "Available" },
+    "2028-01-02": { ...blocked, 5: "Available" },
+  };
+  assert.equal(search(availability).status, "Availability unknown");
+  assert.equal(search(availability, 3).status, "Room switch required");
+  delete availability["2028-01-01"];
+  assert.equal(search(availability, 3).status, "No match");
 });
 
 test("a known block outweighs gaps and only verified rooms can be selected", () => {

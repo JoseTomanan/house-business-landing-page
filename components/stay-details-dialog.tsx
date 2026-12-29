@@ -7,7 +7,8 @@ import { BIG_ROOM_NUMBER, type RoomNumber, type Stay } from "@/lib/availability"
 import { buildStayInquiry, formatStayDate, getEstimatedRoomTotal } from "@/lib/stay-inquiry";
 
 const explanations: Partial<Record<Stay["status"], string>> = {
-  "No match": "Every room is booked or unavailable for at least one of these nights.",
+  "Room switch required": "A room is available each night, but you’ll need to switch rooms during your stay. Ask management to arrange the switch.",
+  "No match": "We couldn’t confirm a room for every night of your stay.",
   "Availability unknown": "Some nights have no published status. Management can check these dates for you.",
   "Can’t check full stay": "Some nights fall beyond the 365 published nights. Ask management about the full stay.",
 };
