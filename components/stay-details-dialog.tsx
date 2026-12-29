@@ -23,7 +23,9 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
   const [room, setRoom] = useState<RoomNumber>();
   const close = useDialogBack(onDismiss);
   const { checkIn, checkout, rooms, status } = stay;
-  const message = buildStayInquiry(checkIn, checkout, room);
+  // Size the centered dialog with a real inquiry before the guest picks a room.
+  const previewRoom = room ?? rooms[0];
+  const message = buildStayInquiry(checkIn, checkout, previewRoom);
 
   return (
     <Dialog.Root open onOpenChange={close}>
@@ -66,19 +68,19 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
           ) : (
             <p className="text-muted-ink">{explanations[status]}</p>
           )}
-          <div aria-live="polite">
-            {room && (
-              <div className="mt-5 border-t border-line pt-4">
+          <div className={previewRoom && !room ? "invisible" : undefined}>
+            {previewRoom && (
+              <div aria-live="polite" className="mt-5 border-t border-line pt-4">
                 <p className="font-semibold">
-                  Estimated room total · ₱{getEstimatedRoomTotal(room, nights).toLocaleString("en-PH")}
+                  Estimated room total · ₱{getEstimatedRoomTotal(previewRoom, nights).toLocaleString("en-PH")}
                 </p>
                 <p className="mt-1 text-sm text-muted-ink">
                   Add your guest count in Messenger. Management confirms extra guests and final pricing.
                 </p>
               </div>
             )}
+            <InquiryActions key={message} message={message} />
           </div>
-          {(room || !rooms.length) && <InquiryActions key={message} message={message} />}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

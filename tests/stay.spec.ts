@@ -50,7 +50,10 @@ test("search matches the entire stay and shares one message and room estimate", 
   const start = page.getByRole("button", { name: /December 31, 2026, Some rooms available/ });
   await start.press("Enter");
   await expect(page.getByRole("button", { name: /^Room / })).toHaveCount(2);
-  await page.getByRole("button", { name: "Room 2" }).click();
+  const room = page.getByRole("button", { name: "Room 2" });
+  const initialBounds = await room.boundingBox();
+  await room.click();
+  expect(await room.boundingBox()).toEqual(initialBounds);
   await expect(page.getByRole("dialog").getByText(/₱2,200/)).toBeVisible();
   const draft = "I want to book Room 2 from December 31, 2026 to January 2, 2027.";
   const messenger = page.getByRole("link", { name: "Open Messenger" });
@@ -138,7 +141,10 @@ test.describe("phone calendar", () => {
     const date = page.locator("#day-2026-12-31");
     await date.tap();
     const details = page.getByRole("dialog", { name: "Stay details" });
-    await details.getByRole("button", { name: "Room 2" }).tap();
+    const room = details.getByRole("button", { name: "Room 2" });
+    const initialBounds = await room.boundingBox();
+    await room.tap();
+    expect(await room.boundingBox()).toEqual(initialBounds);
     const bounds = await details.boundingBox();
     expect(bounds!.x).toBeGreaterThan(0);
     expect(bounds!.y).toBeGreaterThan(0);
