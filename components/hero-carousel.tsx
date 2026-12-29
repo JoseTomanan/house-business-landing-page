@@ -2,8 +2,6 @@
 
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
 import Image from "next/image";
 import house from "@/app/hero/house.webp";
 import courtyard from "@/app/hero/house2.webp";
@@ -27,39 +25,35 @@ export function HeroCarousel() {
       className="hero-carousel relative flex justify-center overflow-hidden"
       data-paused={paused || undefined}
     >
+      {/* Center the first photo, with a complete loop on either side. */}
       <div
-        className="h-(--hero-height) w-full"
-        style={{ "--loop-duration": `${loopDuration}s` } as React.CSSProperties}
+        className="h-(--hero-height) min-w-0 shrink-0"
+        style={{
+          aspectRatio: `${house.width} / ${house.height}`,
+          "--loop-duration": `${loopDuration}s`,
+        } as React.CSSProperties}
       >
-        <Slider
-          className="hero-slider"
-          arrows={false}
-          accessibility={false}
-          swipe={false}
-          draggable={false}
-          variableWidth
-          centerMode
-          centerPadding="0px"
-          infinite
-        >
-          {photos.map(({ src, alt }) => (
-            // Slick needs a numeric initial width. CSS sizes the slide to its image.
-            <div key={src.src} style={{ width: 0 }}>
-              <div className="hero-photo relative mx-0.5 h-(--hero-height)">
-                <Image
-                  src={src}
-                  alt={alt}
-                  sizes={`${Math.ceil(100 * 5 / 6 * src.width / src.height)}svh`}
-                  preload={src === house}
-                  loading={src === house ? undefined : "eager"}
-                  draggable={false}
-                  style={{ aspectRatio: `${src.width} / ${src.height}` }}
-                  className="h-full w-auto max-w-none"
-                />
-              </div>
+        <div className="hero-track flex w-max touch-[pan-y_pinch-zoom]">
+          {[-1, 0, 1].map((copy) => (
+            <div key={copy} aria-hidden={copy !== 0} className="flex">
+              {photos.map(({ src, alt }) => (
+                <div key={src.src} className="hero-photo relative mx-0.5 h-(--hero-height)">
+                  <Image
+                    src={src}
+                    alt={alt}
+                    sizes={`${Math.ceil(100 * 5 / 6 * src.width / src.height)}svh`}
+                    preload={copy === 0 && src === house}
+                    fetchPriority={copy === 0 && src === house ? "high" : "auto"}
+                    loading={copy === 0 && src === house ? undefined : "lazy"}
+                    draggable={false}
+                    style={{ aspectRatio: `${src.width} / ${src.height}` }}
+                    className="h-full w-auto max-w-none"
+                  />
+                </div>
+              ))}
             </div>
           ))}
-        </Slider>
+        </div>
       </div>
       <button
         type="button"
