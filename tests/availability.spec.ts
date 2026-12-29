@@ -67,7 +67,7 @@ test("month two stays interactive while a single request loads later months", as
   await expect.poll(() => requests).toEqual([initialQuery, restQuery]);
   delayed.resolve();
   await page.getByRole("button", { name: "Book now for Room 1" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "Send booking inquiry to Messenger" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Booking inquiry" })).toBeVisible();
 });
 
 test("guests can message management when availability fails to load", async ({ page }) => {

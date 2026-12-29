@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { MESSENGER_URL } from "@/constants";
@@ -29,7 +29,7 @@ export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, 
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <Dialog.Title className="text-xl font-semibold">Send booking inquiry to Messenger</Dialog.Title>
+            <Dialog.Title className="text-xl font-semibold">Booking inquiry</Dialog.Title>
             <Dialog.Close
               aria-label="Close"
               className="tap-control -mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-paper"
@@ -61,43 +61,40 @@ export function InquiryActions({ message, disabled = false }: { message: string;
 
   return (
     <>
-      <p className={`my-4 rounded-xl bg-paper p-4 ${disabled ? "text-muted-ink" : "select-all"}`}>
+      <p className={`my-3 rounded-xl bg-paper p-3 ${disabled ? "text-muted-ink" : "select-all"}`}>
         {message}
       </p>
-      <p role="status" className="mb-4 text-sm text-muted-ink">
+      <p role="status" className={feedback === "failed" ? "mb-3 text-sm text-muted-ink" : "sr-only"}>
         {feedback === "failed"
-          ? "Select and copy the message above, then paste it in Messenger."
-          : feedback
-            ? "Copied! Paste the message in Messenger if the chat opens blank."
-            : "If the chat opens blank, copy this message and paste it in Messenger."}
+          ? "Select the message above to copy it manually."
+          : feedback && "Message copied"}
       </p>
-      <button
-        type="button"
-        disabled={disabled}
-        className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold enabled:hover:bg-paper disabled:cursor-default disabled:opacity-50"
-        onClick={(event) => copyMessage(event.detail > 0)}
-      >
-        <span className="relative">
-          Copy message
-          {feedback && feedback !== "failed" && (
-            <Check
-              aria-hidden="true"
-              size={18}
-              className={`absolute top-1/2 left-full ml-2 -translate-y-1/2 ${feedback === "copied-pointer" ? "copy-entry" : ""}`}
-            />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          aria-label="Copy message"
+          title="Copy message"
+          disabled={disabled}
+          className="tap-control inquiry-action grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-line enabled:hover:bg-paper enabled:active:bg-tide disabled:cursor-default disabled:opacity-50"
+          onClick={(event) => copyMessage(event.detail > 0)}
+        >
+          {feedback && feedback !== "failed" ? (
+            <Check aria-hidden="true" size={20} className={feedback === "copied-pointer" ? "copy-entry" : ""} />
+          ) : (
+            <Copy aria-hidden="true" size={20} />
           )}
-        </span>
-      </button>
-      <a
-        href={disabled ? undefined : destination.href}
-        role={disabled ? "link" : undefined}
-        aria-disabled={disabled || undefined}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="tap-control flex min-h-12 items-center justify-center rounded-full bg-lagoon px-4 font-semibold text-white hover:bg-ink aria-disabled:pointer-events-none aria-disabled:opacity-50"
-      >
-        Open Messenger
-      </a>
+        </button>
+        <a
+          href={disabled ? undefined : destination.href}
+          role={disabled ? "link" : undefined}
+          aria-disabled={disabled || undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="tap-control inquiry-action flex min-h-12 flex-1 items-center justify-center rounded-full bg-lagoon px-2 font-semibold text-white hover:bg-ink active:bg-ink aria-disabled:pointer-events-none aria-disabled:opacity-50"
+        >
+          Open Messenger
+        </a>
+      </div>
     </>
   );
 }

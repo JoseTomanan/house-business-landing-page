@@ -4,7 +4,11 @@ import { useState } from "react";
 import { InquiryActions } from "./booking-inquiry-dialog";
 import { useDialogBack } from "./use-dialog-back";
 import { BIG_ROOM_NUMBER, type RoomNumber, type Stay } from "@/lib/availability";
-import { buildStayInquiry, formatStayDate, getEstimatedRoomTotal } from "@/lib/stay-inquiry";
+import { buildStayInquiry, getEstimatedRoomTotal } from "@/lib/stay-inquiry";
+
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC", month: "short", day: "numeric", year: "numeric",
+});
 
 const explanations: Partial<Record<Stay["status"], string>> = {
   "Room switch required": "A room is available each night, but you’ll need to switch rooms during your stay. Ask management to arrange the switch.",
@@ -44,13 +48,17 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
           <Dialog.Title className="mt-2 font-display text-3xl">
             {rooms.length ? "Stay details" : status}
           </Dialog.Title>
-          <Dialog.Description className="my-4 text-sm leading-relaxed text-muted-ink">
-            Check-in <strong>{formatStayDate(checkIn)}</strong> · 2 p.m.<br />
-            Checkout <strong>{formatStayDate(checkout)}</strong> · noon
+          <Dialog.Description className="my-3 grid grid-cols-2 gap-2 text-sm text-muted-ink">
+            <span>
+              Check-in <time className="block font-semibold text-ink" dateTime={checkIn}>{shortDate.format(new Date(checkIn))}</time>
+            </span>
+            <span>
+              Checkout <time className="block font-semibold text-ink" dateTime={checkout}>{shortDate.format(new Date(checkout))}</time>
+            </span>
           </Dialog.Description>
           {rooms.length ? (
             <fieldset>
-              <legend className="mb-2 font-semibold">Choose a room for {nights} {nights === 1 ? "night" : "nights"}</legend>
+              <legend className="mb-2 font-semibold">Choose a room · {nights} {nights === 1 ? "night" : "nights"}</legend>
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {rooms.map((number) => (
                   <button
@@ -71,7 +79,7 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
             <p className="text-muted-ink">{explanations[status]}</p>
           )}
           {rooms.length > 0 && (
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="mt-3 border-t border-line pt-3">
               <p aria-live="polite" className="flex flex-wrap justify-between gap-x-2 font-semibold">
                 Estimated room total
                 <span className="tabular-nums">
@@ -79,7 +87,7 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
                 </span>
               </p>
               <p className="mt-1 text-sm text-muted-ink">
-                Add your guest count in Messenger. Management confirms extra guests and final pricing.
+                Include your guest count in Messenger so we can confirm the final price.
               </p>
             </div>
           )}
