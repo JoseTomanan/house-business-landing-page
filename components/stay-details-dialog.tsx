@@ -1,9 +1,9 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Users } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { InquiryActions } from "./booking-inquiry-dialog";
 import { useDialogBack } from "./use-dialog-back";
-import type { RoomNumber, Stay } from "@/lib/availability";
+import { BIG_ROOM_NUMBER, type RoomNumber, type Stay } from "@/lib/availability";
 import { buildStayInquiry, formatStayDate, getEstimatedRoomTotal } from "@/lib/stay-inquiry";
 
 const explanations: Partial<Record<Stay["status"], string>> = {
@@ -23,9 +23,8 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
   const [room, setRoom] = useState<RoomNumber>();
   const close = useDialogBack(onDismiss);
   const { checkIn, checkout, rooms, status } = stay;
-  // Size the centered dialog with a real inquiry before the guest picks a room.
-  const previewRoom = room ?? rooms[0];
-  const message = buildStayInquiry(checkIn, checkout, previewRoom);
+  const choosingRoom = rooms.length > 0 && !room;
+  const message = buildStayInquiry(checkIn, checkout, choosingRoom ? "–" : room);
 
   return (
     <Dialog.Root open onOpenChange={close}>
@@ -51,16 +50,18 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
           {rooms.length ? (
             <fieldset>
               <legend className="mb-2 font-semibold">Choose a room for {nights} {nights === 1 ? "night" : "nights"}</legend>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {rooms.map((number) => (
                   <button
                     key={number}
                     type="button"
+                    aria-label={number === BIG_ROOM_NUMBER ? "Room 5 (big room)" : `Room ${number}`}
                     aria-pressed={room === number}
-                    className="tap-control min-h-11 rounded-full border border-line px-4 font-semibold active:bg-tide aria-pressed:bg-lagoon aria-pressed:text-white"
+                    className="tap-control room-choice flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-full border border-line px-2 font-semibold active:bg-tide aria-pressed:bg-lagoon aria-pressed:text-white"
                     onClick={() => setRoom(number)}
                   >
-                    Room {number}
+                    {number}
+                    {number === BIG_ROOM_NUMBER && <Users aria-hidden="true" size={18} />}
                   </button>
                 ))}
               </div>
@@ -68,19 +69,20 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
           ) : (
             <p className="text-muted-ink">{explanations[status]}</p>
           )}
-          <div className={previewRoom && !room ? "invisible" : undefined}>
-            {previewRoom && (
-              <div aria-live="polite" className="mt-5 border-t border-line pt-4">
-                <p className="font-semibold">
-                  Estimated room total · ₱{getEstimatedRoomTotal(previewRoom, nights).toLocaleString("en-PH")}
-                </p>
-                <p className="mt-1 text-sm text-muted-ink">
-                  Add your guest count in Messenger. Management confirms extra guests and final pricing.
-                </p>
-              </div>
-            )}
-            <InquiryActions key={message} message={message} />
-          </div>
+          {rooms.length > 0 && (
+            <div className="mt-5 border-t border-line pt-4">
+              <p aria-live="polite" className="flex flex-wrap justify-between gap-x-2 font-semibold">
+                Estimated room total
+                <span className="tabular-nums">
+                  ₱{room ? getEstimatedRoomTotal(room, nights).toLocaleString("en-PH") : "—"}
+                </span>
+              </p>
+              <p className="mt-1 text-sm text-muted-ink">
+                Add your guest count in Messenger. Management confirms extra guests and final pricing.
+              </p>
+            </div>
+          )}
+          <InquiryActions key={message} message={message} disabled={choosingRoom} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

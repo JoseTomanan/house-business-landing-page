@@ -50,13 +50,20 @@ test("search matches the entire stay and shares one message and room estimate", 
   const start = page.getByRole("button", { name: /December 31, 2026, Some rooms available/ });
   await start.press("Enter");
   await expect(page.getByRole("button", { name: /^Room / })).toHaveCount(2);
+  const details = page.getByRole("dialog", { name: "Stay details" });
+  await expect(details.getByText("₱—")).toBeVisible();
+  await expect(details.getByText(/I want to book Room – from December 31/)).toBeVisible();
+  await expect(details.getByRole("button", { name: "Copy message" })).toBeDisabled();
+  const messenger = page.getByRole("link", { name: "Open Messenger" });
+  await expect(messenger).toBeDisabled();
+  await expect(messenger).not.toHaveAttribute("href");
   const room = page.getByRole("button", { name: "Room 2" });
+  await expect(room).toHaveText("2");
   const initialBounds = await room.boundingBox();
   await room.click();
   expect(await room.boundingBox()).toEqual(initialBounds);
   await expect(page.getByRole("dialog").getByText(/₱2,200/)).toBeVisible();
   const draft = "I want to book Room 2 from December 31, 2026 to January 2, 2027.";
-  const messenger = page.getByRole("link", { name: "Open Messenger" });
   expect(new URL((await messenger.getAttribute("href"))!).searchParams.get("text")).toBe(draft);
   await page.getByRole("button", { name: "Copy message" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-copied", draft);
@@ -138,9 +145,13 @@ test.describe("phone calendar", () => {
   test("stay details open centered over the calendar sheet", async ({ page }) => {
     await visit(page);
     await page.getByRole("button", { name: "Check availability" }).tap();
-    const date = page.locator("#day-2026-12-31");
+    await page.getByRole("button", { name: "Next month" }).tap();
+    const date = page.locator("#day-2027-01-31");
     await date.tap();
     const details = page.getByRole("dialog", { name: "Stay details" });
+    const bigRoom = details.getByRole("button", { name: "Room 5 (big room)" });
+    await expect(bigRoom).toHaveText("5");
+    await expect(bigRoom.locator("svg")).toBeVisible();
     const room = details.getByRole("button", { name: "Room 2" });
     const initialBounds = await room.boundingBox();
     await room.tap();

@@ -27,7 +27,7 @@ export function formatStayDate(key: string) {
   return dateFormat.format(new Date(key + "T00:00:00Z"));
 }
 
-export function buildStayInquiry(checkIn: string, checkout: string, room?: RoomNumber) {
+export function buildStayInquiry(checkIn: string, checkout: string, room?: RoomNumber | "–") {
   const from = formatStayDate(checkIn);
   const to = formatStayDate(checkout);
   const dates = checkIn.slice(0, 4) === checkout.slice(0, 4) ? from.split(",")[0] : from;

@@ -45,7 +45,7 @@ export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, 
   );
 }
 
-export function InquiryActions({ message }: { message: string }) {
+export function InquiryActions({ message, disabled = false }: { message: string; disabled?: boolean }) {
   const [feedback, setFeedback] = useState<"copied" | "copied-pointer" | "failed" | null>(null);
   const destination = new URL(MESSENGER_URL);
   destination.searchParams.set("text", message);
@@ -61,7 +61,7 @@ export function InquiryActions({ message }: { message: string }) {
 
   return (
     <>
-      <p className="my-4 select-all rounded-xl bg-paper p-4">
+      <p className={`my-4 rounded-xl bg-paper p-4 ${disabled ? "text-muted-ink" : "select-all"}`}>
         {message}
       </p>
       <p role="status" className="mb-4 text-sm text-muted-ink">
@@ -73,7 +73,8 @@ export function InquiryActions({ message }: { message: string }) {
       </p>
       <button
         type="button"
-        className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold hover:bg-paper"
+        disabled={disabled}
+        className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold enabled:hover:bg-paper disabled:cursor-default disabled:opacity-50"
         onClick={(event) => copyMessage(event.detail > 0)}
       >
         <span className="relative">
@@ -88,10 +89,12 @@ export function InquiryActions({ message }: { message: string }) {
         </span>
       </button>
       <a
-        href={destination.href}
+        href={disabled ? undefined : destination.href}
+        role={disabled ? "link" : undefined}
+        aria-disabled={disabled || undefined}
         target="_blank"
         rel="noopener noreferrer"
-        className="tap-control flex min-h-12 items-center justify-center rounded-full bg-lagoon px-4 font-semibold text-white hover:bg-ink"
+        className="tap-control flex min-h-12 items-center justify-center rounded-full bg-lagoon px-4 font-semibold text-white hover:bg-ink aria-disabled:pointer-events-none aria-disabled:opacity-50"
       >
         Open Messenger
       </a>

@@ -191,6 +191,7 @@ a.contact-link:active {
   .hero-link,
   a.contact-link,
   .carousel-arrow,
+  .room-choice,
   .calendar-day,
   .calendar-arrow {
     transition: scale 140ms var(--ease-control);
@@ -199,6 +200,7 @@ a.contact-link:active {
   .hero-link:active:not(:focus-visible),
   a.contact-link:active:not(:focus-visible),
   .carousel-arrow:active:not(:disabled):not(:focus-visible),
+  .room-choice:active:not(:focus-visible),
   .calendar-day:active:not(:focus-visible),
   .calendar-arrow:active[aria-disabled="false"]:not(:focus-visible) {
     scale: 0.97;
