@@ -50,7 +50,10 @@ test("search matches the entire stay and shares one message and room estimate", 
   const submit = page.getByRole("button", { name: "Check availability" });
   await submit.press("Enter");
   const start = page.getByRole("button", { name: /December 31, 2026, Some rooms available/ });
-  await expect(start).toHaveClass(/bg-white/);
+  await expect(start).toHaveClass(/bg-gray-100/);
+  const legend = page.getByLabel("Availability legend");
+  await expect(legend).toContainText("All rooms available");
+  await expect(legend).toContainText("Some rooms available");
   await start.press("Enter");
   await expect(page.getByRole("button", { name: /^Room / })).toHaveCount(2);
   const details = page.getByRole("dialog", { name: "Stay details" });
@@ -89,6 +92,7 @@ test("search matches the entire stay and shares one message and room estimate", 
   await submit.click();
   await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
   await expect(page.locator("#day-2027-01-31")).toHaveAccessibleName(/All rooms available/);
+  await expect(page.locator("#day-2027-01-31")).toHaveClass(/bg-white/);
   expect(requests).toEqual(staged ? [
     "/api/availability?range=initial", "/api/availability?start=2027-02-01&end=2027-12-30",
   ] : ["/api/availability"]);
@@ -120,7 +124,7 @@ test("browse bypasses validation and restores the opener", async ({ page }) => {
   }
   const browse = page.getByRole("button", { name: "View all availability" });
   await browse.click();
-  await expect(page.locator("#day-2026-12-31")).toHaveClass(/bg-white/);
+  await expect(page.locator("#day-2026-12-31")).toHaveClass(/bg-gray-100/);
   await page.locator("#day-2026-12-31").click();
   await page.getByRole("button", { name: "Book now for Room 2" }).click();
   await expect(page.getByRole("link", { name: "Open Messenger" })).toHaveAttribute("href", /Room.*2.*2026-12-31/);

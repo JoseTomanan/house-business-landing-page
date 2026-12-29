@@ -37,7 +37,7 @@ const bookingMark = <Pencil size={12} aria-hidden="true" className="pointer-even
 
 const dayStyles = {
   "All rooms available": { color: "bg-white text-ink", mark: bookingMark },
-  "Some rooms available": { color: "bg-white text-ink", mark: bookingMark },
+  "Some rooms available": { color: "bg-gray-100 text-ink", mark: bookingMark },
   "Big room only": { color: "bg-gray-200 text-gray-800", mark: "•" },
   "No rooms available": { color: "bg-red-200 text-red-950", mark: "×" },
   "Availability unknown": { color: "bg-slate-50 text-slate-600", mark: "?" },
@@ -444,7 +444,6 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
 
       <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink sm:text-sm">
         {Object.entries(nights ? stayStyles : dayStyles).map(([status, style]) => {
-          if (status === "All rooms available") return null;
           if (status === "Room switch required" && nights === 1) return null;
           return (
             <li key={status} className="flex items-center gap-2">
@@ -454,7 +453,7 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
               >
                 {style.mark}
               </span>
-              {status === "Some rooms available" ? "Rooms available" : status}
+              {status}
             </li>
           );
         })}
