@@ -161,12 +161,12 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
   return (
     <div className="relative mt-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="relative flex min-h-11 items-center gap-1 rounded-md has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagoon has-[:active]:bg-tide">
+        <div className="relative flex min-h-11 w-26 items-center gap-1 rounded-md has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagoon has-[:active]:bg-tide min-[390px]:w-38 min-[440px]:w-44 sm:w-52">
           <h3
             id="availability-month"
             aria-live="polite"
             aria-atomic="true"
-            className="flex min-h-lh flex-1 items-center font-semibold tracking-tight min-[360px]:text-xl sm:text-2xl"
+            className="flex min-h-lh flex-1 items-center text-sm font-semibold tracking-tight min-[390px]:text-base min-[440px]:text-xl sm:text-2xl"
           >
             {firstDay ? monthFormatter.format(firstDay) : (
               <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line" />
@@ -191,6 +191,14 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
             </>
           )}
         </div>
+        {nights && (
+          <p
+            role="status"
+            className="flex min-h-16 flex-1 items-center justify-center text-center text-xs font-bold text-balance text-red-700 min-[390px]:min-h-12 sm:min-h-11 sm:text-sm"
+          >
+            {empty && "No confirmed matches for this month."}
+          </p>
+        )}
         <div className="flex gap-2">
           <button
             type="button"
@@ -424,21 +432,6 @@ export function AvailabilityCalendar({ calendar, nights, onEdit }: CalendarProps
               </button>
             </>
           ) : "Loading availability…"}
-        </div>
-      )}
-
-      {empty && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <p role="status">No confirmed matches for this month.</p>
-          {canGoForward && (
-            <button
-              type="button"
-              className="tap-control min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white active:bg-ink"
-              onClick={() => changeMonth(monthIndex + 1)}
-            >
-              Try {monthFormatter.format(dateFromKey(months[monthIndex + 1] + "-01"))}
-            </button>
-          )}
         </div>
       )}
 

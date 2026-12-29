@@ -203,7 +203,8 @@ test.describe("phone calendar", () => {
     await expect(page.getByRole("heading", { name: "No match" })).toBeVisible();
     await page.goBack();
     await expect(page.locator("#day-2026-12-31")).toBeFocused();
-    await page.getByRole("button", { name: "Try January 2027" }).tap();
+    await expect(page.getByText("No confirmed matches for this month.")).toBeVisible();
+    await page.getByRole("button", { name: "Next month" }).tap();
     await page.locator("#day-2027-01-01").tap();
     await expect(page.getByRole("heading", { name: "Can’t check full stay" })).toBeVisible();
     await page.getByRole("button", { name: "Back to calendar" }).tap();
