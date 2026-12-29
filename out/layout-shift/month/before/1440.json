@@ -1,0 +1,479 @@
+{
+  "cls": 0.0006656560701597865,
+  "positions": [
+    [
+      [
+        400,
+        200.25,
+        178.46875,
+        32
+      ],
+      [
+        996,
+        194.25,
+        44,
+        44
+      ],
+      [
+        401,
+        239.25,
+        638,
+        429.5
+      ],
+      [
+        400,
+        685.75,
+        640,
+        48
+      ],
+      [
+        553.65625,
+        -25,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        400,
+        172.25,
+        148.390625,
+        32
+      ],
+      [
+        996,
+        166.25,
+        44,
+        44
+      ],
+      [
+        401,
+        211.25,
+        638,
+        429.5
+      ],
+      [
+        400,
+        713.75,
+        640,
+        48
+      ],
+      [
+        553.65625,
+        -25,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        400,
+        200.25,
+        178.46875,
+        32
+      ],
+      [
+        996,
+        194.25,
+        44,
+        44
+      ],
+      [
+        401,
+        239.25,
+        638,
+        429.5
+      ],
+      [
+        400,
+        685.75,
+        640,
+        48
+      ],
+      [
+        553.65625,
+        -25,
+        1,
+        1
+      ]
+    ]
+  ],
+  "shifts": [
+    {
+      "t": 3357.099999997765,
+      "value": 0.0002313335905349794,
+      "input": false,
+      "phase": "load",
+      "sources": [
+        {
+          "path": "SECTION#availability.mx-auto.mb-8.max-w-6xl>H2#availability-heading.font-display.text-4xl.sm:text-5xl>#text#.",
+          "interactive": false,
+          "from": {
+            "x": 175,
+            "y": 44,
+            "width": 1089,
+            "height": 63,
+            "top": 44,
+            "right": 1264,
+            "bottom": 107,
+            "left": 175
+          },
+          "to": {
+            "x": 175,
+            "y": 40,
+            "width": 1089,
+            "height": 63,
+            "top": 40,
+            "right": 1264,
+            "bottom": 103,
+            "left": 175
+          }
+        },
+        {
+          "path": "SECTION#.mx-auto.mb-8.grid>H2#faqs-heading.font-display.text-4xl.sm:text-5xl>#text#.",
+          "interactive": false,
+          "from": {
+            "x": 144,
+            "y": 454.75,
+            "width": 368,
+            "height": 63,
+            "top": 454.75,
+            "right": 512,
+            "bottom": 517.75,
+            "left": 144
+          },
+          "to": {
+            "x": 144,
+            "y": 450.75,
+            "width": 368,
+            "height": 63,
+            "top": 450.75,
+            "right": 512,
+            "bottom": 513.75,
+            "left": 144
+          }
+        },
+        {
+          "path": "DIV#.page-shell.flex.flex-col>H2#contact-heading.font-display.text-4xl.sm:text-5xl>#text#.",
+          "interactive": false,
+          "from": {
+            "x": 128,
+            "y": 856.75,
+            "width": 224.109375,
+            "height": 43.25,
+            "top": 856.75,
+            "right": 352.109375,
+            "bottom": 900,
+            "left": 128
+          },
+          "to": {
+            "x": 128,
+            "y": 852.75,
+            "width": 170.21875,
+            "height": 47.25,
+            "top": 852.75,
+            "right": 298.21875,
+            "bottom": 900,
+            "left": 128
+          }
+        }
+      ]
+    },
+    {
+      "t": 3696.89999999851,
+      "value": 0.00043432247962480716,
+      "input": false,
+      "phase": "load",
+      "sources": [
+        {
+          "path": "FOOTER#contact.bg-ink.text-paper>DIV#.page-shell.flex.flex-col>ADDRESS#.grid.grid-cols-[3rem_1fr].gap-x-2",
+          "interactive": false,
+          "from": {
+            "x": 473.28125,
+            "y": 860.75,
+            "width": 838.71875,
+            "height": 39.25,
+            "top": 860.75,
+            "right": 1312,
+            "bottom": 900,
+            "left": 473.28125
+          },
+          "to": {
+            "x": 493.015625,
+            "y": 860.75,
+            "width": 818.984375,
+            "height": 39.25,
+            "top": 860.75,
+            "right": 1312,
+            "bottom": 900,
+            "left": 493.015625
+          }
+        },
+        {
+          "path": "DIV#.mt-3>FORM#.mt-5.flex.flex-wrap>BUTTON#.tap-control.min-h-12.rounded-full",
+          "interactive": false,
+          "from": {
+            "x": 566.484375,
+            "y": 178,
+            "width": 166.578125,
+            "height": 48,
+            "top": 178,
+            "right": 733.0625,
+            "bottom": 226,
+            "left": 566.484375
+          },
+          "to": {
+            "x": 570.21875,
+            "y": 178,
+            "width": 169.484375,
+            "height": 48,
+            "top": 178,
+            "right": 739.703125,
+            "bottom": 226,
+            "left": 570.21875
+          }
+        }
+      ]
+    },
+    {
+      "t": 16971.89999999851,
+      "value": 0.0020281035665294924,
+      "input": true,
+      "phase": "flow",
+      "sources": [
+        {
+          "path": "DIV#radix-_r_2_.calendar-entry.availability-dialog.calendar-sheet>DIV#.relative.mt-4>UL#.mt-4.flex.flex-wrap",
+          "interactive": false,
+          "from": {
+            "x": 400,
+            "y": 657.75,
+            "width": 640,
+            "height": 48,
+            "top": 657.75,
+            "right": 1040,
+            "bottom": 705.75,
+            "left": 400
+          },
+          "to": {
+            "x": 400,
+            "y": 713.75,
+            "width": 640,
+            "height": 48,
+            "top": 713.75,
+            "right": 1040,
+            "bottom": 761.75,
+            "left": 400
+          }
+        },
+        {
+          "path": "DIV#radix-_r_2_.calendar-entry.availability-dialog.calendar-sheet>DIV#.relative.mt-4>BUTTON#.tap-control.mt-3.min-h-11",
+          "interactive": false,
+          "from": {
+            "x": 400,
+            "y": 717.75,
+            "width": 124.515625,
+            "height": 44,
+            "top": 717.75,
+            "right": 524.515625,
+            "bottom": 761.75,
+            "left": 400
+          },
+          "to": {
+            "x": 400,
+            "y": 773.75,
+            "width": 124.515625,
+            "height": 44,
+            "top": 773.75,
+            "right": 524.515625,
+            "bottom": 817.75,
+            "left": 400
+          }
+        },
+        {
+          "path": "DIV#.flex.items-center.justify-between>DIV#.relative.flex.min-h-11>svg#.lucide.lucide-chevron-down.shrink-0",
+          "interactive": false,
+          "from": {
+            "x": 582.46875,
+            "y": 179.25,
+            "width": 18,
+            "height": 18,
+            "top": 179.25,
+            "right": 600.46875,
+            "bottom": 197.25,
+            "left": 582.46875
+          },
+          "to": {
+            "x": 552.390625,
+            "y": 179.25,
+            "width": 18,
+            "height": 18,
+            "top": 179.25,
+            "right": 570.390625,
+            "bottom": 197.25,
+            "left": 552.390625
+          }
+        }
+      ]
+    },
+    {
+      "t": 18090.699999999255,
+      "value": 0.0018780692729766803,
+      "input": true,
+      "phase": "flow",
+      "sources": [
+        {
+          "path": "DIV#radix-_r_2_.calendar-entry.availability-dialog.calendar-sheet>DIV#.relative.mt-4>UL#.mt-4.flex.flex-wrap",
+          "interactive": false,
+          "from": {
+            "x": 400,
+            "y": 741.75,
+            "width": 640,
+            "height": 48,
+            "top": 741.75,
+            "right": 1040,
+            "bottom": 789.75,
+            "left": 400
+          },
+          "to": {
+            "x": 400,
+            "y": 685.75,
+            "width": 640,
+            "height": 48,
+            "top": 685.75,
+            "right": 1040,
+            "bottom": 733.75,
+            "left": 400
+          }
+        },
+        {
+          "path": "DIV#radix-_r_2_.calendar-entry.availability-dialog.calendar-sheet>DIV#.relative.mt-4>BUTTON#.tap-control.mt-3.min-h-11",
+          "interactive": false,
+          "from": {
+            "x": 400,
+            "y": 801.75,
+            "width": 124.515625,
+            "height": 4,
+            "top": 801.75,
+            "right": 524.515625,
+            "bottom": 805.75,
+            "left": 400
+          },
+          "to": {
+            "x": 400,
+            "y": 745.75,
+            "width": 124.515625,
+            "height": 44,
+            "top": 745.75,
+            "right": 524.515625,
+            "bottom": 789.75,
+            "left": 400
+          }
+        },
+        {
+          "path": "DIV#.flex.items-center.justify-between>DIV#.relative.flex.min-h-11>svg#.lucide.lucide-chevron-down.shrink-0",
+          "interactive": false,
+          "from": {
+            "x": 552.390625,
+            "y": 207.25,
+            "width": 18,
+            "height": 18,
+            "top": 207.25,
+            "right": 570.390625,
+            "bottom": 225.25,
+            "left": 552.390625
+          },
+          "to": {
+            "x": 582.46875,
+            "y": 207.25,
+            "width": 18,
+            "height": 18,
+            "top": 207.25,
+            "right": 600.46875,
+            "bottom": 225.25,
+            "left": 582.46875
+          }
+        }
+      ]
+    },
+    {
+      "t": 19067.5,
+      "value": 0.0020281035665294924,
+      "input": false,
+      "phase": "flow",
+      "sources": [
+        {
+          "path": "DIV#radix-_r_2_.calendar-entry.availability-dialog.calendar-sheet>DIV#.relative.mt-4>UL#.mt-4.flex.flex-wrap",
+          "interactive": false,
+          "from": {
+            "x": 400,
+            "y": 657.75,
+            "width": 640,
+            "height": 48,
+            "top": 657.75,
+            "right": 1040,
+            "bottom": 705.75,
+            "left": 400
+          },
+          "to": {
+            "x": 400,
+            "y": 713.75,
+            "width": 640,
+            "height": 48,
+            "top": 713.75,
+            "right": 1040,
+            "bottom": 761.75,
+            "left": 400
+          }
+        },
+        {
+          "path": "DIV#radix-_r_2_.calendar-entry.availability-dialog.calendar-sheet>DIV#.relative.mt-4>BUTTON#.tap-control.mt-3.min-h-11",
+          "interactive": false,
+          "from": {
+            "x": 400,
+            "y": 717.75,
+            "width": 124.515625,
+            "height": 44,
+            "top": 717.75,
+            "right": 524.515625,
+            "bottom": 761.75,
+            "left": 400
+          },
+          "to": {
+            "x": 400,
+            "y": 773.75,
+            "width": 124.515625,
+            "height": 44,
+            "top": 773.75,
+            "right": 524.515625,
+            "bottom": 817.75,
+            "left": 400
+          }
+        },
+        {
+          "path": "DIV#.flex.items-center.justify-between>DIV#.relative.flex.min-h-11>svg#.lucide.lucide-chevron-down.shrink-0",
+          "interactive": false,
+          "from": {
+            "x": 582.46875,
+            "y": 179.25,
+            "width": 18,
+            "height": 18,
+            "top": 179.25,
+            "right": 600.46875,
+            "bottom": 197.25,
+            "left": 582.46875
+          },
+          "to": {
+            "x": 552.390625,
+            "y": 179.25,
+            "width": 18,
+            "height": 18,
+            "top": 179.25,
+            "right": 570.390625,
+            "bottom": 197.25,
+            "left": 552.390625
+          }
+        }
+      ]
+    }
+  ]
+}

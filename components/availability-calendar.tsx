@@ -2,18 +2,19 @@
 
 import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { Popover } from "radix-ui";
+import { MESSENGER_URL } from "@/constants";
 import { useEffect, useRef, useState } from "react";
+import { StayDetailsDialog } from "./stay-details-dialog";
+import type { useAvailability } from "./use-availability";
 import { BookingInquiryDialog } from "@/components/booking-inquiry-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   BIG_ROOM_NUMBER,
   dateFromKey,
   getDayAvailability,
-  getManilaDate,
-  getMonthDates,
+  getStayAvailability,
+  type Stay,
   ROOM_NUMBERS,
-  type AvailabilityByDate,
-  type getAvailabilityWindow,
   type RoomNight,
 } from "@/lib/availability";
 
@@ -36,7 +37,7 @@ const bookingMark = <Pencil size={12} aria-hidden="true" className="pointer-even
 
 const dayStyles = {
   "All rooms available": { color: "bg-white text-ink", mark: bookingMark },
-  "Some rooms available": { color: "bg-yellow-100 text-yellow-950", mark: bookingMark },
+  "Some rooms available": { color: "bg-gray-100 text-ink", mark: bookingMark },
   "Big room only": { color: "bg-gray-200 text-gray-800", mark: "•" },
   "No rooms available": { color: "bg-red-200 text-red-950", mark: "×" },
   "Availability unknown": { color: "bg-slate-50 text-slate-600", mark: "?" },
@@ -64,13 +65,14 @@ const arrowClassName =
 const weeksPerMonth = 6;
 const dayHeight = "min-h-11 sm:min-h-16";
 
-const staged = process.env.NEXT_PUBLIC_STAGED_AVAILABILITY === "true";
-const initialUrl = staged ? "/api/availability?range=initial" : "/api/availability";
-
-type CalendarProps = {
-  range?: { start: string; end: string };
-  window: Pick<ReturnType<typeof getAvailabilityWindow>, "start" | "end" | "months">;
-  availability: AvailabilityByDate;
+const stayStyles = {
+  "All rooms available": dayStyles["All rooms available"],
+  "Some rooms available": dayStyles["Some rooms available"],
+  "Room switch required": { color: "bg-yellow-100 text-yellow-950", mark: "⇄" },
+  "Big room only": dayStyles["Big room only"],
+  "No match": dayStyles["No rooms available"],
+  "Availability unknown": dayStyles["Availability unknown"],
+  "Can’t check full stay": { color: "bg-slate-100 text-slate-700", mark: "–" },
 };
 
 type OpenDay = { date: string; mode: "hover" | "press" };
@@ -79,96 +81,43 @@ function dayButtonId(date: string) {
   return "day-" + date;
 }
 
-export function AvailabilityCalendar() {
-  const container = useRef<HTMLDivElement>(null);
-  const [data, setData] = useState<CalendarProps | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [selectedMonth, setSelectedMonth] = useState("");
-  const [visible, setVisible] = useState(false);
-  const [loadAhead, setLoadAhead] = useState(false);
-  const recovering = useRef(false);
+type CalendarProps = {
+  calendar: ReturnType<typeof useAvailability>;
+  nights: number | null;
+};
+
+export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
+  const {
+    data, ready, failed, retry, months, monthIndex, dates, firstDay, canGoBack, canGoForward, setLoadAhead,
+  } = calendar;
+  const leadingDays = firstDay?.getUTCDay() ?? 0;
+  const weekCount = Math.ceil((leadingDays + dates.length) / 7);
+  const [selection, setSelection] = useState<Stay | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
   const [inquiry, setInquiry] = useState<(RoomNight & { pointerEntry: boolean }) | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedDate = useRef<string>(null);
 
-  useEffect(() => {
-    if (!container.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      setVisible(true);
-    });
-    observer.observe(container.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const months = data?.window.months ?? [];
-  const monthIndex = Math.max(0, months.indexOf(selectedMonth));
-  const complete = data && (!data.range || data.range.end === data.window.end);
-  const ready = data && (!data.range || months[monthIndex] <= data.range.end.slice(0, 7));
-
-  useEffect(() => {
-    if (!visible || failed || complete || (data && !loadAhead)) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    // A range derived before midnight may still be legal in the new window.
-    // Refresh once even when the server accepted it, so two snapshots never mix.
-    function refreshWindow() {
-      if (recovering.current) throw new Error("Availability window changed twice");
-      recovering.current = true;
-      setData(null);
-    }
-
-    async function load() {
-      try {
-        const remainder = data && { start: data.window.months[2] + "-01", end: data.window.end };
-        const url = remainder ? "/api/availability?" + new URLSearchParams(remainder) : initialUrl;
-        const response = await fetch(url, { signal, cache: "no-store" });
-        if (signal.aborted) return;
-        if (data && response.status === 400) return refreshWindow();
-        if (!response.ok) throw new Error("Availability request failed");
-
-        const result: CalendarProps = await response.json();
-        if (signal.aborted) return;
-        if (data && remainder) {
-          if (result.window.start !== data.window.start || result.window.end !== data.window.end) {
-            return refreshWindow();
-          }
-          if (result.range?.start !== remainder.start || result.range.end !== remainder.end) {
-            throw new Error("Unexpected availability range");
-          }
-          setData({
-            window: data.window,
-            range: { start: data.window.start, end: result.range.end },
-            availability: { ...data.availability, ...result.availability },
-          });
-          return;
-        }
-
-        if (staged && (result.range?.start !== result.window.start
-            || result.range.end !== getMonthDates(result.window.months[1]).at(-1))) {
-          throw new Error("Unexpected initial range");
-        }
-        setData(result);
-      } catch {
-        if (!signal.aborted) setFailed(true);
+  // Recompute each check-in separately, including starts that overlap another stay.
+  const stays = new Map<string, Stay>();
+  if (data && nights) {
+    for (const date of dates) {
+      if (date >= data.window.start && date <= data.window.end) {
+        stays.set(date, getStayAvailability(date, nights, data));
       }
     }
+  }
+  const results = [...stays.values()];
+  const pending = results.some((stay) => stay.status === "Loading");
+  const empty = results.length > 0 && !pending && results.every(
+    (stay) => !stay.rooms.length && stay.status !== "Room switch required",
+  );
 
-    load();
-    return () => controller.abort();
-  }, [visible, failed, complete, data, loadAhead]);
-
-  const shownMonth = months[monthIndex] ?? selectedMonth;
-  const dates = shownMonth ? getMonthDates(shownMonth) : [];
-  const firstDay = shownMonth ? dateFromKey(shownMonth + "-01") : null;
-  const leadingDays = firstDay?.getUTCDay() ?? 0;
-  const weekCount = Math.ceil((leadingDays + dates.length) / 7);
-  const canGoBack = monthIndex > 0;
-  const canGoForward = monthIndex < months.length - 1;
+  useEffect(() => {
+    if (pending) setLoadAhead(true);
+  }, [pending, setLoadAhead]);
 
   useEffect(() => () => {
     if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
@@ -203,29 +152,20 @@ export function AvailabilityCalendar() {
   }
 
   function changeMonth(nextMonth: number) {
-    if (nextMonth < 0 || nextMonth >= months.length) return;
     cancelHover();
     setOpenDay(null);
-    setSelectedMonth(months[nextMonth]);
-    if (staged && data && getManilaDate(new Date()) !== data.window.start) {
-      setData(null);
-      setFailed(false);
-      setLoadAhead(nextMonth > 0);
-      recovering.current = true;
-    } else if (nextMonth > 0 && !complete) {
-      setLoadAhead(true);
-    }
+    calendar.changeMonth(nextMonth);
   }
 
   return (
-    <div ref={container} className="relative mt-5">
+    <div className="relative mt-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="relative flex min-h-11 items-center gap-1 rounded-md has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagoon has-[:active]:bg-tide">
+        <div className="relative flex min-h-11 w-26 items-center gap-1 rounded-md has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagoon has-[:active]:bg-tide min-[390px]:w-38 min-[440px]:w-44 sm:w-52">
           <h3
             id="availability-month"
             aria-live="polite"
             aria-atomic="true"
-            className="flex min-h-lh flex-1 items-center font-semibold tracking-tight min-[360px]:text-xl sm:text-2xl"
+            className="flex min-h-lh flex-1 items-center text-sm font-semibold tracking-tight min-[390px]:text-base min-[440px]:text-xl sm:text-2xl"
           >
             {firstDay ? monthFormatter.format(firstDay) : (
               <span aria-hidden="true" className="h-5 w-36 rounded-md bg-line" />
@@ -250,6 +190,14 @@ export function AvailabilityCalendar() {
             </>
           )}
         </div>
+        {nights && (
+          <p
+            role="status"
+            className="flex min-h-16 flex-1 items-center justify-center text-center text-xs font-bold text-balance text-red-700 min-[390px]:min-h-12 sm:min-h-11 sm:text-sm"
+          >
+            {empty && "No confirmed matches for this month."}
+          </p>
+        )}
         <div className="flex gap-2">
           <button
             type="button"
@@ -275,8 +223,6 @@ export function AvailabilityCalendar() {
           </button>
         </div>
       </div>
-
-      <p className="mt-2 mb-3 text-sm text-muted-ink">Select a date, then choose an available room to inquire.</p>
 
       <Table
         id="availability-table"
@@ -331,6 +277,38 @@ export function AvailabilityCalendar() {
                         <span aria-hidden="true">{dayNumber}</span>
                         <span className="sr-only">{fullDate}, outside the availability window</span>
                       </time>
+                    </TableCell>
+                  );
+                }
+
+                const stay = stays.get(date);
+                if (stay) {
+                  const loading = stay.status === "Loading";
+                  const style = loading ? { color: "bg-paper text-muted-ink", mark: "…" } : stayStyles[stay.status];
+                  const highlighted = selection && selection.rooms.length > 0
+                    && date >= selection.checkIn && date < selection.checkout;
+                  const label = loading && failed ? "Couldn’t load availability" : stay.status;
+                  return (
+                    <TableCell key={weekday} className={cellClassName}>
+                      <button
+                        type="button"
+                        id={dayButtonId(date)}
+                        aria-label={fullDate + ", " + label + (highlighted ? ", selected night" : "")}
+                        aria-current={isToday ? "date" : undefined}
+                        aria-haspopup={loading ? undefined : "dialog"}
+                        disabled={loading}
+                        className={dayHeight + " calendar-day tap-control grid w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold disabled:cursor-wait " +
+                          (highlighted ? "bg-lagoon text-white" : style.color)}
+                        onClick={() => {
+                          setSelection(stay);
+                          setDetailsOpen(true);
+                        }}
+                      >
+                        <time dateTime={date} aria-hidden="true" className={isToday ? "underline underline-offset-2" : ""}>
+                          {dayNumber}
+                        </time>
+                        <span aria-hidden="true" className="text-xs leading-none">{style.mark}</span>
+                      </button>
                     </TableCell>
                   );
                 }
@@ -436,39 +414,51 @@ export function AvailabilityCalendar() {
         </TableBody>
       </Table>
 
-      {!ready && (
-        <div role="status" className={failed ? "absolute inset-x-0 top-24 bottom-20 grid place-content-center bg-tide/80 text-center text-sm text-muted-ink" : "sr-only"}>
+      {(!ready || pending) && (
+        <div role="status" className={failed ? "mt-3 text-sm text-muted-ink" : "sr-only"}>
           {failed ? (
-            <div className="rounded-xl border border-line bg-paper p-5">
+            <>
               <p>Availability couldn’t load.</p>
+              <a className="tap-control mr-3 inline-flex min-h-11 items-center underline" href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">
+                Message us on Facebook
+              </a>
               <button
                 type="button"
-                className="tap-control mt-3 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white"
-                onClick={() => {
-                  recovering.current = false;
-                  setFailed(false);
-                }}
+                className="tap-control mt-2 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white active:bg-ink"
+                onClick={retry}
               >
                 Try again
               </button>
-            </div>
+            </>
           ) : "Loading availability…"}
         </div>
       )}
 
       <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink sm:text-sm">
-        {Object.entries(dayStyles).map(([status, style]) => (
-          <li key={status} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={"grid size-4 place-items-center rounded-sm border border-line text-xs leading-none " + style.color}
-            >
-              {style.mark}
-            </span>
-            {status}
-          </li>
-        ))}
+        {Object.entries(nights ? stayStyles : dayStyles).map(([status, style]) => {
+          if (status === "Room switch required" && nights === 1) return null;
+          return (
+            <li key={status} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={"grid size-4 place-items-center rounded-sm border border-line text-xs leading-none " + style.color}
+              >
+                {style.mark}
+              </span>
+              {status}
+            </li>
+          );
+        })}
       </ul>
+
+      {detailsOpen && selection && nights && (
+        <StayDetailsDialog
+          stay={selection}
+          nights={nights}
+          onDismiss={() => setDetailsOpen(false)}
+          onReturnFocus={() => document.getElementById(dayButtonId(selection.checkIn))?.focus()}
+        />
+      )}
 
       {inquiry && (
         <BookingInquiryDialog

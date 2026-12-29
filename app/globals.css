@@ -3,6 +3,7 @@
 :root {
   color-scheme: light;
   --ease-control: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme {
@@ -127,6 +128,53 @@ a.contact-link:active {
   background: var(--color-lagoon);
 }
 
+.availability-dialog {
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+@media (width < 40rem) {
+  .calendar-sheet {
+    max-height: calc(100dvh - 3rem - env(safe-area-inset-top, 0px));
+    padding-top: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .calendar-entry[data-state="open"] {
+    animation: calendar-fade-in 200ms var(--ease-control);
+  }
+
+  .calendar-entry[data-state="closed"] {
+    animation: calendar-fade-out 200ms var(--ease-control);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .calendar-sheet.calendar-entry[data-state="open"] {
+      animation: calendar-rise 300ms var(--ease-drawer);
+    }
+
+    .calendar-sheet.calendar-entry[data-state="closed"] {
+      animation: calendar-sink 200ms var(--ease-drawer);
+    }
+  }
+}
+
+@keyframes calendar-rise {
+  from { transform: translateY(100%); }
+}
+
+@keyframes calendar-sink {
+  to { transform: translateY(100%); }
+}
+
+@keyframes calendar-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes calendar-fade-out {
+  to { opacity: 0; }
+}
+
 .tap-control {
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -143,6 +191,8 @@ a.contact-link:active {
   .hero-link,
   a.contact-link,
   .carousel-arrow,
+  .inquiry-action,
+  .room-choice,
   .calendar-day,
   .calendar-arrow {
     transition: scale 140ms var(--ease-control);
@@ -151,6 +201,8 @@ a.contact-link:active {
   .hero-link:active:not(:focus-visible),
   a.contact-link:active:not(:focus-visible),
   .carousel-arrow:active:not(:disabled):not(:focus-visible),
+  .inquiry-action:active:not(:disabled):not(:focus-visible),
+  .room-choice:active:not(:focus-visible),
   .calendar-day:active:not(:focus-visible),
   .calendar-arrow:active[aria-disabled="false"]:not(:focus-visible) {
     scale: 0.97;

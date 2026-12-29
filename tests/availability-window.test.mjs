@@ -1,6 +1,73 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getRequestedNights, getAvailabilityWindow, getDayAvailability, getMonthDates, parseAvailability } from "../lib/availability.ts";
+import { getStayAvailability, getRequestedNights, getAvailabilityWindow, getDayAvailability, getMonthDates, parseAvailability } from "../lib/availability.ts";
+
+const free = { 1: "Available", 2: "Available", 3: "Available", 4: "Available", 5: "Available" };
+const blocked = { 1: "Booked", 2: "Unavailable", 3: "Booked", 4: "Booked", 5: "Unavailable" };
+
+function search(availability, nights = 2, checkIn = "2027-12-31") {
+  const window = getAvailabilityWindow(new Date("2027-12-31T00:00:00Z"));
+  return getStayAvailability(checkIn, nights, { window, availability });
+}
+
+test("each arrival checks the same room independently and excludes checkout", () => {
+  const availability = {
+    "2027-12-31": { ...blocked, 1: "Available" },
+    "2028-01-01": { ...blocked, 2: "Available" },
+    "2028-01-02": free,
+    "2028-01-03": blocked,
+  };
+  assert.equal(search(availability).status, "Room switch required");
+  assert.deepEqual(search(availability).rooms, []);
+  assert.deepEqual(search(availability, 2, "2028-01-01").rooms, ["2"]);
+  assert.equal(search(availability, 2, "2028-01-01").checkout, "2028-01-03");
+  assert.equal(search(availability, 3, "2028-01-02").status, "No match");
+  for (const [date, rooms] of Object.entries(availability)) {
+    const single = getDayAvailability(rooms);
+    assert.equal(search(availability, 1, date).status, single === "No rooms available" ? "No match" : single);
+  }
+});
+
+test("a switch requires confirmed nightly coverage and no possible same-room stay", () => {
+  const availability = {
+    "2027-12-31": { ...blocked, 1: "Available", 3: undefined },
+    "2028-01-01": { ...blocked, 2: "Available", 3: "Available" },
+    "2028-01-02": { ...blocked, 5: "Available" },
+  };
+  assert.equal(search(availability).status, "Availability unknown");
+  assert.equal(search(availability, 3).status, "Room switch required");
+  delete availability["2028-01-01"];
+  assert.equal(search(availability, 3).status, "No match");
+});
+
+test("a known block outweighs gaps and only verified rooms can be selected", () => {
+  const availability = {
+    "2027-12-31": { ...blocked, 1: undefined, 5: "Available" },
+    "2028-01-01": free,
+  };
+  assert.equal(search(availability).status, "Some rooms available");
+  assert.deepEqual(search(availability).rooms, ["5"]);
+  availability["2028-01-01"] = { ...free, 1: "Unavailable" };
+  assert.equal(search(availability).status, "Big room only");
+  delete availability["2028-01-01"];
+  assert.equal(search(availability).status, "Availability unknown");
+  availability["2027-12-31"] = blocked;
+  assert.equal(search(availability).status, "No match");
+});
+
+test("coverage, leap day and last possible checkout are independent of missing statuses", () => {
+  const { nights, ...window } = getAvailabilityWindow(new Date("2027-12-31T00:00:00Z"));
+  const availability = Object.fromEntries(nights.map((key) => [key, free]));
+  const data = { window, availability };
+  assert.equal(getStayAvailability("2028-02-28", 2, data).checkout, "2028-03-01");
+  assert.equal(getStayAvailability(window.start, 365, data).status, "All rooms available");
+  assert.equal(getStayAvailability(window.end, 1, data).checkout, "2028-12-30");
+  assert.equal(getStayAvailability(window.end, 2, data).status, "Can’t check full stay");
+  const partial = { ...data, range: { start: window.start, end: "2028-01-31" } };
+  assert.equal(getStayAvailability(window.start, 32, partial).status, "All rooms available");
+  assert.equal(getStayAvailability(window.start, 33, partial).status, "Loading");
+  assert.equal(getStayAvailability("2028-12-29", 3, partial).status, "Can’t check full stay");
+});
 
 test("the property's window rolls at midnight in Manila", () => {
   const beforeMidnight = getAvailabilityWindow(new Date("2026-01-31T15:59:59.999Z"));
