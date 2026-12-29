@@ -1,9 +1,17 @@
 import { Check, Copy, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
-import { MESSENGER_URL } from "@/constants";
-import { useDialogBack } from "./use-dialog-back";
+import { FaFacebookMessenger, FaViber, FaWhatsapp } from "react-icons/fa6";
+import { MESSENGER_URL, VIBER_NUMBER, WHATSAPP_NUMBER } from "@/constants";
 import type { RoomNight } from "@/lib/availability";
+import { phoneLink } from "@/lib/phone-link";
+import { useDialogBack } from "./use-dialog-back";
+
+const channels = [
+  { name: "Messenger", icon: FaFacebookMessenger, color: "text-[#0866ff]", href: MESSENGER_URL },
+  { name: "Viber", icon: FaViber, color: "text-[#7360f2]", href: phoneLink("viber://chat?number=%2B", VIBER_NUMBER) },
+  { name: "WhatsApp", icon: FaWhatsapp, color: "text-[#128c50]", href: phoneLink("https://wa.me/", WHATSAPP_NUMBER) },
+];
 
 type BookingInquiryProps = {
   selection: RoomNight;
@@ -47,8 +55,7 @@ export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, 
 
 export function InquiryActions({ message, disabled = false }: { message: string; disabled?: boolean }) {
   const [feedback, setFeedback] = useState<"copied" | "copied-pointer" | "failed" | null>(null);
-  const destination = new URL(MESSENGER_URL);
-  destination.searchParams.set("text", message);
+  const copied = feedback === "copied" || feedback === "copied-pointer";
 
   async function copyMessage(animate: boolean) {
     try {
@@ -61,39 +68,51 @@ export function InquiryActions({ message, disabled = false }: { message: string;
 
   return (
     <>
-      <p className={`my-3 rounded-xl bg-paper p-3 ${disabled ? "text-muted-ink" : "select-all"}`}>
-        {message}
-      </p>
-      <p role="status" className={feedback === "failed" ? "mb-3 text-sm text-muted-ink" : "sr-only"}>
-        {feedback === "failed"
-          ? "Select the message above to copy it manually."
-          : feedback && "Message copied"}
-      </p>
-      <div className="flex gap-2">
+      <div className="mt-3 rounded-xl bg-paper px-3 pt-3 pb-1">
+        <p className={disabled ? "text-muted-ink" : "select-all"}>{message}</p>
         <button
           type="button"
-          aria-label="Copy message"
-          title="Copy message"
           disabled={disabled}
-          className="tap-control inquiry-action grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-line enabled:hover:bg-paper enabled:active:bg-tide disabled:cursor-default disabled:opacity-50"
+          className="tap-control inquiry-action -ml-2 mt-1 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-semibold text-lagoon enabled:hover:bg-tide disabled:cursor-default disabled:opacity-50"
           onClick={(event) => copyMessage(event.detail > 0)}
         >
-          {feedback && feedback !== "failed" ? (
-            <Check aria-hidden="true" size={20} className={feedback === "copied-pointer" ? "copy-entry" : ""} />
+          {copied ? (
+            <Check aria-hidden="true" size={16} className={feedback === "copied-pointer" ? "copy-entry" : ""} />
           ) : (
-            <Copy aria-hidden="true" size={20} />
+            <Copy aria-hidden="true" size={16} />
           )}
+          {copied ? "Copied!" : "Copy message"}
         </button>
-        <a
-          href={disabled ? undefined : destination.href}
-          role={disabled ? "link" : undefined}
-          aria-disabled={disabled || undefined}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tap-control inquiry-action flex min-h-12 flex-1 items-center justify-center rounded-full bg-lagoon px-2 font-semibold text-white hover:bg-ink active:bg-ink aria-disabled:pointer-events-none aria-disabled:opacity-50"
-        >
-          Open Messenger
-        </a>
+      </div>
+      <p role="status" className="my-2 text-sm text-muted-ink">
+        {feedback === "failed"
+          ? "Select the message above and copy it manually."
+          : copied
+            ? "Message copied. Paste it if the chat opens blank."
+            : "If the chat opens blank, copy and paste the message above."}
+      </p>
+      <h3 className="mb-2 font-semibold">Send via</h3>
+      <div className="grid grid-cols-3 gap-1 sm:gap-2">
+        {channels.map(({ name, icon: Icon, color, href }) => {
+          if (!href) return null;
+          const destination = new URL(href);
+          destination.searchParams.set("text", message);
+
+          return (
+            <a
+              key={name}
+              href={disabled ? undefined : destination.href}
+              role={disabled ? "link" : undefined}
+              aria-disabled={disabled || undefined}
+              target={destination.protocol === "https:" ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-xs font-semibold hover:border-lagoon hover:bg-paper aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:text-sm"
+            >
+              <Icon aria-hidden="true" size={24} className={color} />
+              {name}
+            </a>
+          );
+        })}
       </div>
     </>
   );

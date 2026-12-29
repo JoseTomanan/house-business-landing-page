@@ -60,9 +60,11 @@ test("search matches the entire stay and shares one message and room estimate", 
   await expect(details.getByText("₱—")).toBeVisible();
   await expect(details.getByText(/I want to book Room – from December 31/)).toBeVisible();
   await expect(details.getByRole("button", { name: "Copy message" })).toBeDisabled();
-  const messenger = page.getByRole("link", { name: "Open Messenger" });
-  await expect(messenger).toBeDisabled();
-  await expect(messenger).not.toHaveAttribute("href");
+  const channels = ["Messenger", "Viber", "WhatsApp"].map((name) => page.getByRole("link", { name, exact: true }));
+  for (const link of channels) {
+    await expect(link).toBeDisabled();
+    await expect(link).not.toHaveAttribute("href");
+  }
   const room = page.getByRole("button", { name: "Room 2" });
   await expect(room).toHaveText("2");
   const initialBounds = await room.boundingBox();
@@ -70,7 +72,9 @@ test("search matches the entire stay and shares one message and room estimate", 
   expect(await room.boundingBox()).toEqual(initialBounds);
   await expect(page.getByRole("dialog").getByText(/₱2,200/)).toBeVisible();
   const draft = "I want to book Room 2 from December 31, 2026 to January 2, 2027.";
-  expect(new URL((await messenger.getAttribute("href"))!).searchParams.get("text")).toBe(draft);
+  for (const link of channels) {
+    expect(new URL((await link.getAttribute("href"))!).searchParams.get("text")).toBe(draft);
+  }
   await page.getByRole("button", { name: "Copy message" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-copied", draft);
   await page.getByRole("button", { name: "Room 4" }).click();
@@ -81,8 +85,10 @@ test("search matches the entire stay and shares one message and room estimate", 
   await expect(page.locator("#day-2027-01-01")).toHaveAccessibleName(/No match, selected night/);
   await page.locator("#day-2027-01-02").click();
   await expect(page.getByRole("heading", { name: "No match" })).toBeVisible();
-  const query = new URL((await messenger.getAttribute("href"))!).searchParams.get("text");
-  expect(query).toBe("Is a room available from January 2 to January 4, 2027?");
+  for (const link of channels) {
+    const query = new URL((await link.getAttribute("href"))!).searchParams.get("text");
+    expect(query).toBe("Is a room available from January 2 to January 4, 2027?");
+  }
   await expect(page.getByRole("dialog").getByText(/₱/)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.locator("#day-2027-01-02")).toBeFocused();
@@ -127,7 +133,7 @@ test("browse bypasses validation and restores the opener", async ({ page }) => {
   await expect(page.locator("#day-2026-12-31")).toHaveClass(/bg-gray-100/);
   await page.locator("#day-2026-12-31").click();
   await page.getByRole("button", { name: "Book now for Room 2" }).click();
-  await expect(page.getByRole("link", { name: "Open Messenger" })).toHaveAttribute("href", /Room.*2.*2026-12-31/);
+  await expect(page.getByRole("link", { name: "Messenger", exact: true })).toHaveAttribute("href", /Room.*2.*2026-12-31/);
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.locator("#day-2026-12-31")).toBeFocused();
   await page.getByRole("button", { name: "Close calendar" }).click();

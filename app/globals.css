@@ -188,6 +188,7 @@ a.contact-link:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .inquiry-card .tap-control,
   .hero-link,
   a.contact-link,
   .carousel-arrow,
@@ -198,6 +199,7 @@ a.contact-link:active {
     transition: scale 140ms var(--ease-control);
   }
 
+  .inquiry-card .tap-control:active:not(:focus-visible),
   .hero-link:active:not(:focus-visible),
   a.contact-link:active:not(:focus-visible),
   .carousel-arrow:active:not(:disabled):not(:focus-visible),

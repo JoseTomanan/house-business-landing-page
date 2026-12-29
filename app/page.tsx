@@ -15,11 +15,7 @@ import {
   VIBER_NUMBER,
   WHATSAPP_NUMBER,
 } from "@/constants";
-
-function phoneLink(prefix: string, number: string) {
-  const digits = number.replace(/[\s()-]/g, "").replace(/^\+/, "");
-  return /^\d+$/.test(digits) ? prefix + digits : undefined;
-}
+import { phoneLink } from "@/lib/phone-link";
 
 const contacts = [
   { label: "Facebook", icon: FaFacebook, href: FACEBOOK_URL },
@@ -161,7 +157,7 @@ export default function Home() {
             <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
               <p className="text-sm leading-5 sm:text-base">
                 You can include your guest count.{" "}
-                <span className="sm:block">We’ll confirm availability in Messenger.</span>
+                <span className="sm:block">We’ll confirm availability in the chat.</span>
               </p>
               <a
                 href={MESSENGER_URL} target="_blank" rel="noopener noreferrer"

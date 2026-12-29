@@ -87,7 +87,7 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
                 </span>
               </p>
               <p className="mt-1 text-sm text-muted-ink">
-                Include your guest count in Messenger so we can confirm the final price.
+                Include your guest count in your message so we can confirm the final price.
               </p>
             </div>
           )}
