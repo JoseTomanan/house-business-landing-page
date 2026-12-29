@@ -1,0 +1,139 @@
+"use client";
+
+import { Minus, Plus, X } from "lucide-react";
+import { Dialog } from "radix-ui";
+import { useLayoutEffect, useRef, useState } from "react";
+import { AvailabilityCalendar } from "./availability-calendar";
+import { useAvailability } from "./use-availability";
+import { useDialogBack } from "./use-dialog-back";
+
+const stepClass = "tap-control grid size-12 place-items-center rounded-full text-lagoon hover:bg-tide active:bg-line disabled:opacity-40";
+
+export function AvailabilitySearch() {
+  const availability = useAvailability();
+  const [value, setValue] = useState("1");
+  const [submitted, setSubmitted] = useState(false);
+  const [mode, setMode] = useState<"browse" | number | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const submit = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const nights = Number(value);
+  const valid = /^\d+$/.test(value) && nights >= 1 && nights <= 365;
+  const error = submitted && !valid;
+
+  // A guest can type into the server-rendered field before React attaches its handlers.
+  useLayoutEffect(() => {
+    if (input.current) setValue(input.current.value);
+  }, []);
+
+  function open(mode: "browse" | number, button: HTMLButtonElement) {
+    opener.current = button;
+    button.focus();
+    availability.openCalendar();
+    setMode(mode);
+  }
+
+  return (
+    <div ref={availability.container} className="mt-3">
+      <p className="text-muted-ink">Find check-in dates with the same room free every night.</p>
+      <form
+        className="mt-5 flex flex-wrap items-end gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmitted(true);
+          if (!valid) return input.current?.focus();
+          if (submit.current) open(nights, submit.current);
+        }}
+      >
+        <div className="w-full sm:w-auto">
+          <label htmlFor="nights" className="mb-1 block text-sm font-semibold">Nights</label>
+          <div className="flex w-fit items-center rounded-full border border-line bg-white px-1">
+            <button
+              type="button" aria-label="Decrease nights" className={stepClass}
+              disabled={valid && nights === 1}
+              onClick={() => setValue(String(valid ? nights - 1 : 1))}
+            >
+              <Minus size={18} aria-hidden="true" />
+            </button>
+            <input
+              ref={input}
+              id="nights"
+              inputMode="numeric"
+              enterKeyHint="search"
+              autoComplete="off"
+              value={value}
+              aria-invalid={error}
+              aria-describedby={error ? "nights-error" : undefined}
+              onChange={(event) => setValue(event.target.value)}
+              className="h-11 w-20 rounded-lg text-center text-base font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-lagoon"
+            />
+            <button
+              type="button" aria-label="Increase nights" className={stepClass}
+              disabled={valid && nights === 365}
+              onClick={() => setValue(String(valid ? nights + 1 : 1))}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <button ref={submit} type="submit" aria-haspopup="dialog" className="tap-control min-h-12 rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-ink active:bg-ink">
+          Check availability
+        </button>
+        <button
+          type="button" aria-haspopup="dialog"
+          className="tap-control min-h-12 rounded-full px-3 font-semibold text-lagoon underline underline-offset-4 active:bg-line"
+          onClick={(event) => open("browse", event.currentTarget)}
+        >
+          View all availability
+        </button>
+      </form>
+      {error && <p id="nights-error" role="alert" className="mt-2 text-sm text-red-900">Enter a whole number from 1 to 365.</p>}
+      {mode !== null && (
+        <AvailabilityDialog
+          availability={availability}
+          nights={mode === "browse" ? null : mode}
+          onDismiss={() => setMode(null)}
+          onReturnFocus={() => opener.current?.focus()}
+        />
+      )}
+    </div>
+  );
+}
+
+type DialogProps = {
+  availability: ReturnType<typeof useAvailability>;
+  nights: number | null;
+  onDismiss: () => void;
+  onReturnFocus: () => void;
+};
+
+function AvailabilityDialog({ availability, nights, onDismiss, onReturnFocus }: DialogProps) {
+  const close = useDialogBack(onDismiss);
+  return (
+    <Dialog.Root open onOpenChange={close}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Content
+          className="availability-dialog fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white text-ink shadow-xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[94dvh] sm:w-[min(42rem,94vw)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            onReturnFocus();
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <Dialog.Title className="font-display text-3xl sm:text-4xl">
+              {nights ? `Check-in for ${nights} ${nights === 1 ? "night" : "nights"}` : "All availability"}
+            </Dialog.Title>
+            <Dialog.Close aria-label="Close calendar" className="tap-control grid size-11 shrink-0 place-items-center rounded-full bg-paper active:bg-tide">
+              <X size={20} aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+          <Dialog.Description className="mt-1 text-sm text-muted-ink">
+            {nights ? "Select a check-in date to see rooms for your entire stay." : "Select a date, then choose an available room to inquire."}
+          </Dialog.Description>
+          <AvailabilityCalendar calendar={availability} nights={nights} onEdit={close} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

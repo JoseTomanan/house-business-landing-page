@@ -37,6 +37,12 @@ async function delayRemainder(page: Page) {
   return { requests, delayed };
 }
 
+async function browse(page: Page) {
+  await page.getByRole("button", { name: "View all availability" }).click();
+}
+
+test.skip(process.env.NEXT_PUBLIC_STAGED_AVAILABILITY === "false", "These tests exercise staged loading.");
+
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-31T12:00:00Z"));
 });
@@ -48,6 +54,7 @@ test("month two stays interactive while a single request loads later months", as
   expect(requests).toEqual([]);
   await page.getByRole("link", { name: "Check availability" }).click();
   await expect(page).toHaveURL(/#availability$/);
+  await browse(page);
   await expect(page.getByRole("heading", { name: "December 2026" })).toBeVisible();
   await expect(page.getByRole("button", { name: /December 31, 2026, Availability unknown/ })).toBeVisible();
   expect(requests).toEqual([initialQuery]);
@@ -73,9 +80,10 @@ test("guests can message management when availability fails to load", async ({ p
 
   await page.goto("/");
   await page.getByRole("link", { name: "Check availability" }).click();
+  await browse(page);
   await expect(page.getByText("Availability couldn’t load.")).toBeVisible();
 
-  const messenger = page.getByRole("link", { name: "Message us on Facebook" });
+  const messenger = page.getByRole("dialog").getByRole("link", { name: "Message us on Facebook" });
   await expect(messenger).toBeVisible();
   await expect(messenger).toHaveAttribute("href", MESSENGER_URL);
   await page.getByRole("button", { name: "Try again" }).click();
@@ -86,6 +94,7 @@ test("guests can message management when availability fails to load", async ({ p
 test("a delayed direct jump keeps the grid and navigation until coverage arrives", async ({ page }) => {
   const { requests, delayed } = await delayRemainder(page);
   await page.goto("/#availability");
+  await browse(page);
   const choose = page.getByLabel("Choose month");
   const table = page.locator("#availability-table");
   await expect(page.locator('[aria-current="date"]')).toBeVisible();
@@ -121,6 +130,7 @@ test("a later failure leaves loaded months usable and retries only the missing r
     await route.fulfill({ json: query === restQuery ? rest : initial });
   });
   await page.goto("/#availability");
+  await browse(page);
   const choose = page.getByLabel("Choose month");
   await choose.selectOption({ label: "February 2027" });
   await expect(page.getByText("Availability couldn’t load.")).toBeVisible();
@@ -160,6 +170,7 @@ test("crossing Manila midnight discards the pending response and keeps the selec
     } });
   });
   await page.goto("/#availability");
+  await browse(page);
   const choose = page.getByLabel("Choose month");
   await choose.selectOption({ label: "January 2027" });
   await expect.poll(() => requests).toEqual([initialQuery, restQuery]);
@@ -172,4 +183,41 @@ test("crossing Manila midnight discards the pending response and keeps the selec
   await expect(page.locator("#day-2027-01-01")).toHaveAttribute("aria-current", "date");
   await expect(page.locator("#day-2027-01-01")).toHaveAccessibleName(/Availability unknown/);
   expect(requests).toEqual([initialQuery, restQuery, initialQuery, "?start=2027-03-01&end=2027-12-31"]);
+});
+
+test("a first-month search loads extra nights once while navigating ahead and back", async ({ page }) => {
+  const { requests, delayed } = await delayRemainder(page);
+  await page.goto("/#availability");
+  await page.getByLabel("Nights", { exact: true }).fill("33");
+  await page.getByRole("button", { name: "Check availability" }).click();
+  await expect.poll(() => requests).toEqual([initialQuery, restQuery]);
+  await expect(page.locator("#day-2026-12-31")).toHaveAccessibleName(/Loading/);
+  await page.getByRole("button", { name: "Next month" }).click();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  delayed.resolve();
+  await expect(page.locator("#day-2026-12-31")).toHaveAccessibleName(/Availability unknown/);
+  expect(requests).toEqual([initialQuery, restQuery]);
+});
+
+test("a failed stay extension retries without hiding covered check-ins", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("**/api/availability*", async (route) => {
+    const query = new URL(route.request().url()).search;
+    requests.push(query);
+    if (requests.length === 2) return route.fulfill({ status: 502, json: {} });
+    await route.fulfill({ json: query === restQuery ? rest : initial });
+  });
+  await page.goto("/#availability");
+  await page.getByLabel("Nights", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Check availability" }).click();
+  await page.getByRole("button", { name: "Next month" }).click();
+  await expect(page.getByText("Availability couldn’t load.")).toBeVisible();
+  await expect(page.locator("#day-2027-01-31")).toBeDisabled();
+  await page.locator("#day-2027-01-01").click();
+  await expect(page.getByRole("heading", { name: "Availability unknown" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to calendar" }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("#day-2027-01-31")).toHaveAccessibleName(/Availability unknown/);
+  await expect(page.locator("#day-2027-01-31")).toBeEnabled();
+  expect(requests).toEqual([initialQuery, restQuery, restQuery]);
 });

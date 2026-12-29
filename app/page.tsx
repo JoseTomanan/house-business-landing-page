@@ -1,6 +1,6 @@
 import { House, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
-import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { HeroButtons } from "@/components/hero-buttons";
@@ -161,10 +161,10 @@ export default function Home() {
             <h2 id="availability-heading" className="font-display text-4xl sm:text-5xl">
               Availability
             </h2>
-            <AvailabilityCalendar />
+            <AvailabilitySearch />
             <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 lg:flex-row lg:items-center lg:justify-between">
               <p className="text-sm leading-relaxed sm:text-base">
-                Send your room number, check-in date, and checkout date.{" "}
+                You can add your guest count to your message.{" "}
                 <span className="sm:block">Management confirms availability in Messenger.</span>
               </p>
               <Button asChild className="tap-control min-h-12 rounded-full bg-lagoon text-white hover:bg-ink sm:self-start sm:px-6 lg:self-center">
@@ -175,8 +175,7 @@ export default function Home() {
               </Button>
             </div>
             <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted-ink">
-              Each date is the night that starts that day. Check in from 2 p.m. and check out by noon,
-              local time.
+              Check in from 2 p.m. and check out by noon, Philippine time.
             </p>
           </section>
 

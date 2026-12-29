@@ -2,6 +2,7 @@ import { Check, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { MESSENGER_URL } from "@/constants";
+import { useDialogBack } from "./use-dialog-back";
 import type { RoomNight } from "@/lib/availability";
 
 type BookingInquiryProps = {
@@ -12,23 +13,12 @@ type BookingInquiryProps = {
 };
 
 export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, onDismiss, onReturnFocus }: BookingInquiryProps) {
-  const [feedback, setFeedback] = useState<"copied" | "copied-pointer" | "failed" | null>(null);
   const entry = pointerEntry ? "dialog-entry" : "";
+  const close = useDialogBack(onDismiss);
   const message = `Greetings! I want to book Room ${room} for date ${date}.`;
-  const destination = new URL(MESSENGER_URL);
-  destination.searchParams.set("text", message);
-
-  async function copyMessage(animate: boolean) {
-    try {
-      await navigator.clipboard.writeText(message);
-      setFeedback(animate ? "copied-pointer" : "copied");
-    } catch {
-      setFeedback("failed");
-    }
-  }
 
   return (
-    <Dialog.Root defaultOpen onOpenChange={onDismiss}>
+    <Dialog.Root open onOpenChange={close}>
       <Dialog.Portal>
         <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-ink/50`} />
         <Dialog.Content
@@ -47,42 +37,64 @@ export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, 
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <Dialog.Description className="my-4 select-all rounded-xl bg-paper p-4">
-            {message}
-          </Dialog.Description>
-          <p role="status" className="mb-4 text-sm text-muted-ink">
-            {feedback === "failed"
-              ? "Select and copy the message above, then paste it in Messenger."
-              : feedback
-                ? "Copied! Paste the message in Messenger if the chat opens blank."
-                : "If the chat opens blank, copy this message and paste it in Messenger."}
-          </p>
-          <button
-            type="button"
-            className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold hover:bg-paper"
-            onClick={(event) => copyMessage(event.detail > 0)}
-          >
-            <span className="relative">
-              Copy message
-              {feedback && feedback !== "failed" && (
-                <Check
-                  aria-hidden="true"
-                  size={18}
-                  className={`absolute top-1/2 left-full ml-2 -translate-y-1/2 ${feedback === "copied-pointer" ? "copy-entry" : ""}`}
-                />
-              )}
-            </span>
-          </button>
-          <a
-            href={destination.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="tap-control flex min-h-12 items-center justify-center rounded-full bg-lagoon px-4 font-semibold text-white hover:bg-ink"
-          >
-            Open Messenger
-          </a>
+          <Dialog.Description className="sr-only">Send the room and date to management.</Dialog.Description>
+          <InquiryActions message={message} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+export function InquiryActions({ message }: { message: string }) {
+  const [feedback, setFeedback] = useState<"copied" | "copied-pointer" | "failed" | null>(null);
+  const destination = new URL(MESSENGER_URL);
+  destination.searchParams.set("text", message);
+
+  async function copyMessage(animate: boolean) {
+    try {
+      await navigator.clipboard.writeText(message);
+      setFeedback(animate ? "copied-pointer" : "copied");
+    } catch {
+      setFeedback("failed");
+    }
+  }
+
+  return (
+    <>
+      <p className="my-4 select-all rounded-xl bg-paper p-4">
+        {message}
+      </p>
+      <p role="status" className="mb-4 text-sm text-muted-ink">
+        {feedback === "failed"
+          ? "Select and copy the message above, then paste it in Messenger."
+          : feedback
+            ? "Copied! Paste the message in Messenger if the chat opens blank."
+            : "If the chat opens blank, copy this message and paste it in Messenger."}
+      </p>
+      <button
+        type="button"
+        className="tap-control mb-2 min-h-11 w-full cursor-pointer rounded-full border border-line font-semibold hover:bg-paper"
+        onClick={(event) => copyMessage(event.detail > 0)}
+      >
+        <span className="relative">
+          Copy message
+          {feedback && feedback !== "failed" && (
+            <Check
+              aria-hidden="true"
+              size={18}
+              className={`absolute top-1/2 left-full ml-2 -translate-y-1/2 ${feedback === "copied-pointer" ? "copy-entry" : ""}`}
+            />
+          )}
+        </span>
+      </button>
+      <a
+        href={destination.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="tap-control flex min-h-12 items-center justify-center rounded-full bg-lagoon px-4 font-semibold text-white hover:bg-ink"
+      >
+        Open Messenger
+      </a>
+    </>
   );
 }

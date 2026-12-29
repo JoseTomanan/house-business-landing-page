@@ -127,6 +127,11 @@ a.contact-link:active {
   background: var(--color-lagoon);
 }
 
+.availability-dialog {
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
 .tap-control {
   touch-action: manipulation;
   -webkit-user-select: none;

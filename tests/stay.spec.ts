@@ -1,0 +1,137 @@
+import { expect, test, type Page } from "@playwright/test";
+import { getAvailabilityWindow } from "../lib/availability";
+
+const now = new Date("2026-12-31T12:00:00Z");
+const { start, end, months } = getAvailabilityWindow(now);
+const windowDates = { start, end, months };
+const staged = process.env.NEXT_PUBLIC_STAGED_AVAILABILITY !== "false";
+const open = { 1: "Available", 2: "Available", 3: "Available", 4: "Available", 5: "Available" };
+const closed = { 1: "Booked", 2: "Unavailable", 3: "Booked", 4: "Booked", 5: "Booked" };
+const availability = {
+  "2026-12-31": { ...closed, 2: "Available", 4: "Available" },
+  "2027-01-01": { ...open, 1: "Booked" },
+  "2027-01-02": closed,
+  "2027-01-31": open,
+  "2027-02-01": open,
+};
+
+async function visit(page: Page) {
+  const requests: string[] = [];
+  await page.clock.setFixedTime(now);
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    requests.push(url.pathname + url.search);
+    const first = url.searchParams.has("range");
+    const start = first ? windowDates.start : url.searchParams.get("start") ?? windowDates.start;
+    const end = first ? "2027-01-31" : windowDates.end;
+    const loaded = Object.entries(availability).filter(([key]) => key >= start && key <= end);
+    await route.fulfill({ json: {
+      window: windowDates,
+      range: url.search ? { start, end } : undefined,
+      availability: Object.fromEntries(loaded),
+    } });
+  });
+  await page.goto("/#availability");
+  return requests;
+}
+
+test("search matches the entire stay and shares one message and room estimate", async ({ page }) => {
+  const requests = await visit(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (message: string) => { document.body.dataset.copied = message; } },
+    });
+  });
+  const input = page.getByLabel("Nights", { exact: true });
+  await expect(input).toHaveValue("1");
+  await page.getByRole("button", { name: "Increase nights" }).click();
+  const submit = page.getByRole("button", { name: "Check availability" });
+  await submit.press("Enter");
+  const start = page.getByRole("button", { name: /December 31, 2026, Some rooms available/ });
+  await start.press("Enter");
+  await expect(page.getByRole("button", { name: /^Room / })).toHaveCount(2);
+  await page.getByRole("button", { name: "Room 2" }).click();
+  await expect(page.getByRole("dialog").getByText(/₱2,200/)).toBeVisible();
+  const draft = "I want to book Room 2 from December 31, 2026 to January 2, 2027.";
+  const messenger = page.getByRole("link", { name: "Open Messenger" });
+  expect(new URL((await messenger.getAttribute("href"))!).searchParams.get("text")).toBe(draft);
+  await page.getByRole("button", { name: "Copy message" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied", draft);
+  await page.getByRole("button", { name: "Room 4" }).click();
+  await expect(page.getByRole("dialog").getByText(/₱2,600/)).toBeVisible();
+  await page.getByRole("button", { name: "Back to calendar" }).click();
+  await expect(start).toBeFocused();
+  await page.getByRole("button", { name: "Next month" }).click();
+  await expect(page.locator("#day-2027-01-01")).toHaveAccessibleName(/No match, selected night/);
+  await page.locator("#day-2027-01-02").click();
+  await expect(page.getByRole("heading", { name: "No match" })).toBeVisible();
+  const query = new URL((await messenger.getAttribute("href"))!).searchParams.get("text");
+  expect(query).toBe("Is a room available from January 2 to January 4, 2027?");
+  await expect(page.getByRole("dialog").getByText(/₱/)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#day-2027-01-02")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(submit).toBeFocused();
+  await expect(input).toHaveValue("2");
+  await submit.click();
+  await expect(page.getByRole("heading", { name: "January 2027" })).toBeVisible();
+  await expect(page.locator("#day-2027-01-31")).toHaveAccessibleName(/All rooms available/);
+  expect(requests).toEqual(staged ? [
+    "/api/availability?range=initial", "/api/availability?start=2027-02-01&end=2027-12-30",
+  ] : ["/api/availability"]);
+});
+
+test("browse bypasses validation and restores the opener", async ({ page }) => {
+  await visit(page);
+  const field = page.getByLabel("Nights", { exact: true });
+  for (const value of ["", "0", "-1", "1.5", "366", "2e1"]) {
+    await field.fill(value);
+    await field.press("Enter");
+    await expect(page.locator("#nights-error")).toContainText("365");
+    await expect(field).toBeFocused();
+  }
+  const browse = page.getByRole("button", { name: "View all availability" });
+  await browse.click();
+  await page.locator("#day-2026-12-31").click();
+  await page.getByRole("button", { name: "Book now for Room 2" }).click();
+  await expect(page.getByRole("link", { name: "Open Messenger" })).toHaveAttribute("href", /Room.*2.*2026-12-31/);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.locator("#day-2026-12-31")).toBeFocused();
+  await page.getByRole("button", { name: "Close calendar" }).click();
+  await expect(browse).toBeFocused();
+  await expect(field).toHaveValue("2e1");
+});
+
+test.describe("phone calendar", () => {
+  test.use({
+    viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true,
+    contextOptions: { reducedMotion: "reduce" },
+  });
+
+  test("tap, scroll and browser Back preserve the search", async ({ page }) => {
+    await visit(page);
+    const input = page.getByLabel("Nights", { exact: true });
+    await expect(input).toHaveCSS("font-size", "16px");
+    await input.fill("365");
+    await expect(input).toHaveValue("365");
+    const submit = page.getByRole("button", { name: "Check availability" });
+    await submit.tap();
+    await expect(input).not.toBeFocused();
+    await expect(page.getByRole("heading", { name: "Check-in for 365 nights" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCSS("width", "375px");
+    await page.locator("#day-2026-12-31").tap();
+    await expect(page.getByRole("heading", { name: "No match" })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#day-2026-12-31")).toBeFocused();
+    await page.getByRole("button", { name: "Try January 2027" }).tap();
+    await page.locator("#day-2027-01-01").tap();
+    await expect(page.getByRole("heading", { name: "Can’t check full stay" })).toBeVisible();
+    await page.getByRole("button", { name: "Back to calendar" }).tap();
+    const edit = page.getByRole("button", { name: "Edit nights" });
+    await edit.scrollIntoViewIfNeeded();
+    await expect(edit).toBeInViewport();
+    await edit.tap();
+    await expect(submit).toBeFocused();
+    await expect(input).toHaveValue("365");
+  });
+});

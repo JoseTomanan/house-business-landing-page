@@ -3,7 +3,7 @@ const WINDOW_NIGHTS = 365;
 export const ROOM_NUMBERS = ["1", "2", "3", "4", "5"] as const;
 export const BIG_ROOM_NUMBER = "5";
 
-type RoomNumber = (typeof ROOM_NUMBERS)[number];
+export type RoomNumber = (typeof ROOM_NUMBERS)[number];
 type Status = "Available" | "Booked" | "Unavailable";
 export type RoomNight = { date: string; room: RoomNumber };
 export type AvailabilityByDate = Record<string, Partial<Record<RoomNumber, Status>>>;
@@ -35,6 +35,52 @@ export function dateFromKey(date: string) {
 function dateKey(date: Date) {
   return date.toISOString().slice(0, 10);
 }
+
+function addNights(start: string, nights: number) {
+  const date = dateFromKey(start);
+  date.setUTCDate(date.getUTCDate() + nights);
+  return dateKey(date);
+}
+
+export type AvailabilityData = {
+  range?: { start: string; end: string };
+  window: Pick<ReturnType<typeof getAvailabilityWindow>, "start" | "end" | "months">;
+  availability: AvailabilityByDate;
+};
+
+export function getStayAvailability(checkIn: string, nights: number, data: AvailabilityData) {
+  const checkout = addNights(checkIn, nights);
+  const rooms: RoomNumber[] = [];
+  const result = { checkIn, checkout, rooms };
+  if (checkIn < data.window.start || checkout > addNights(data.window.end, 1)) {
+    return { ...result, status: "Can’t check full stay" } as const;
+  }
+  if (data.range && (checkIn < data.range.start || checkout > addNights(data.range.end, 1))) {
+    return { ...result, status: "Loading" } as const;
+  }
+
+  const cursor = dateFromKey(checkIn);
+  const occupied = Array.from({ length: nights }, () => {
+    const statuses = data.availability[dateKey(cursor)];
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    return statuses;
+  });
+  let unknown = false;
+  for (const room of ROOM_NUMBERS) {
+    if (occupied.some((day) => day?.[room] === "Booked" || day?.[room] === "Unavailable")) continue;
+    if (occupied.some((day) => !day?.[room])) unknown = true;
+    else rooms.push(room);
+  }
+
+  if (rooms.length === ROOM_NUMBERS.length) return { ...result, status: "All rooms available" } as const;
+  if (!unknown && rooms.length === 1 && rooms[0] === BIG_ROOM_NUMBER) {
+    return { ...result, status: "Big room only" } as const;
+  }
+  if (rooms.length) return { ...result, status: "Some rooms available" } as const;
+  return { ...result, status: unknown ? "Availability unknown" : "No match" } as const;
+}
+
+export type Stay = ReturnType<typeof getStayAvailability>;
 
 export function getManilaDate(now: Date) {
   const parts = manilaDate.formatToParts(now);
