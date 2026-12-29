@@ -35,10 +35,27 @@ export function AvailabilitySearch() {
   }
 
   return (
-    <div ref={availability.container} className="mt-3">
-      <p className="text-muted-ink">Find check-in dates with the same room free every night.</p>
+    <div ref={availability.container}>
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <h2 id="availability-heading" className="font-display text-3xl sm:text-5xl">
+          Availability
+        </h2>
+        <button
+          type="button" aria-haspopup="dialog"
+          className="tap-control min-h-11 rounded-lg text-sm font-semibold text-lagoon underline underline-offset-4 active:bg-line sm:text-base"
+          onClick={(event) => {
+            setPointerEntry(event.detail > 0);
+            open("browse", event.currentTarget);
+          }}
+        >
+          View all availability
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-muted-ink sm:mt-3 sm:text-base">
+        Find check-in dates with the same room free every night.
+      </p>
       <form
-        className="mt-5 flex flex-wrap items-end gap-3"
+        className="mt-3 flex flex-wrap items-center gap-3 sm:mt-5"
         onSubmit={(event) => {
           event.preventDefault();
           setSubmitted(true);
@@ -46,8 +63,8 @@ export function AvailabilitySearch() {
           if (submit.current) open(nights, submit.current);
         }}
       >
-        <div className="w-full sm:w-auto">
-          <label htmlFor="nights" className="mb-1 block text-sm font-semibold">Nights</label>
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 sm:w-auto">
+          <label htmlFor="nights" className="text-base font-semibold">Nights</label>
           <div className="flex w-fit items-center rounded-full border border-line bg-white px-1">
             <button
               type="button" aria-label="Decrease nights" className={stepClass}
@@ -66,7 +83,7 @@ export function AvailabilitySearch() {
               aria-invalid={error}
               aria-describedby={error ? "nights-error" : undefined}
               onChange={(event) => setValue(event.target.value)}
-              className="h-11 w-20 rounded-lg text-center text-base font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-lagoon"
+              className="h-11 w-16 rounded-lg text-center text-base font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-lagoon"
             />
             <button
               type="button" aria-label="Increase nights" className={stepClass}
@@ -79,20 +96,10 @@ export function AvailabilitySearch() {
         </div>
         <button
           ref={submit} type="submit" aria-haspopup="dialog"
-          className="tap-control min-h-12 rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-ink active:bg-ink"
+          className="tap-control min-h-12 w-full rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-ink active:bg-ink sm:w-auto"
           onClick={(event) => setPointerEntry(event.detail > 0)}
         >
           Check availability
-        </button>
-        <button
-          type="button" aria-haspopup="dialog"
-          className="tap-control min-h-12 rounded-full px-3 font-semibold text-lagoon underline underline-offset-4 active:bg-line"
-          onClick={(event) => {
-            setPointerEntry(event.detail > 0);
-            open("browse", event.currentTarget);
-          }}
-        >
-          View all availability
         </button>
       </form>
       {error && <p id="nights-error" role="alert" className="mt-2 text-sm text-red-900">Enter a whole number from 1 to 365.</p>}
