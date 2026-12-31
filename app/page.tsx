@@ -1,4 +1,5 @@
-import { House, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
+import Image from "next/image";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
@@ -105,8 +106,14 @@ export default function Home() {
   return (
     <>
       <header className="page-shell flex items-center gap-3 py-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tide text-lagoon sm:size-9">
-          <House size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span className="group size-8 shrink-0 sm:size-9">
+          <Image
+            src="/house-with-garden.svg"
+            alt=""
+            width={36}
+            height={36}
+            className="size-full transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none"
+          />
         </span>
         <span className="font-semibold">Tomanan Transient House</span>
       </header>
