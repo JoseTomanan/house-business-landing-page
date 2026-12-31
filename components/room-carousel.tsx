@@ -99,21 +99,19 @@ export function RoomCarousel() {
         >
           <Images className="size-5" />
         </span>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-5 bg-linear-to-t from-black/70 via-black/40 to-transparent px-4 pt-24 pb-5 text-white sm:px-7 sm:pb-6 lg:flex-row lg:items-end lg:justify-between lg:from-black/85 lg:via-black/55">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 max-[360px]:-mx-1 lg:flex-col">
-            <h3 className="font-display text-[clamp(1.125rem,6vw,2rem)] leading-none text-shadow-[0_1px_4px_rgb(0_0_0/45%)] max-[360px]:text-lg/none sm:text-4xl">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-5 bg-linear-to-t from-black/80 via-black/55 to-transparent px-4 pt-24 pb-5 text-white sm:px-7 sm:pb-6 lg:flex-row lg:items-end lg:justify-between lg:from-black/85">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-3 lg:flex-col">
+            <h3 className="font-display text-[clamp(1.5rem,1.125rem+1.5vw,2rem)] text-shadow-[0_1px_4px_rgb(0_0_0/45%)]">
               {selectedRoom.name}
             </h3>
-            <div className="flex items-center gap-2 text-xs whitespace-nowrap sm:gap-4 sm:text-sm">
+            <div className="flex items-center gap-3 text-sm whitespace-nowrap sm:gap-4 sm:text-base">
               <p className="flex items-center gap-1 sm:gap-1.5">
                 <Users aria-hidden="true" className="size-4" />
-                <span>
-                  {selectedRoom.guests}<span className="sr-only sm:not-sr-only"> guests</span>
-                </span>
+                <span>{selectedRoom.guests} guests</span>
               </p>
-              <p className="border-l border-white/50 pl-2 sm:pl-4">
-                <span className="text-sm font-semibold sm:text-base">{peso.format(selectedRoom.nightlyRate)}</span>
-                <span className="sm:ml-1">/night</span>
+              <p className="border-l border-white/50 pl-3 sm:pl-4">
+                <span className="text-base font-semibold sm:text-lg">{peso.format(selectedRoom.nightlyRate)}</span>
+                <span className="ml-1">/night</span>
               </p>
             </div>
           </div>

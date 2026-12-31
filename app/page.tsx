@@ -1,4 +1,5 @@
-import { House, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
+import Image from "next/image";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
@@ -42,7 +43,7 @@ function ContactSection() {
   return (
     <ContactFooter>
       <div className="page-shell flex flex-col items-start justify-between gap-4 py-8 lg:flex-row lg:flex-wrap lg:items-center lg:py-12">
-        <h2 id="contact-heading" className="font-display text-4xl sm:text-5xl">
+        <h2 id="contact-heading" className="font-display text-section">
           Contact us
         </h2>
         <address className="grid grid-cols-[3rem_1fr] gap-x-2 gap-y-1 not-italic min-[820px]:flex min-[820px]:flex-wrap min-[820px]:gap-2">
@@ -105,28 +106,34 @@ export default function Home() {
   return (
     <>
       <header className="page-shell flex items-center gap-3 py-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tide text-lagoon sm:size-9">
-          <House size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span className="group size-8 shrink-0 sm:size-9">
+          <Image
+            src="/house-with-garden.svg"
+            alt=""
+            width={36}
+            height={36}
+            className="size-full transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none"
+          />
         </span>
-        <span className="text-sm font-semibold tracking-wide">Tomanan Transient House</span>
+        <span className="font-semibold">Tomanan Transient House</span>
       </header>
 
       <main>
         <div className="relative isolate overflow-hidden bg-ink">
           <HeroCarousel />
           <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
-            <div className="page-shell flex flex-col items-center gap-2 sm:gap-3">
-              <p className="text-sm font-medium tracking-wide text-tide sm:text-lg lg:text-xl">
+            <div className="page-shell flex flex-col items-center gap-2">
+              <p className="text-base font-medium text-tide sm:text-lg">
                 Clean. Comfortable. Convenient.
               </p>
-              <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
+              <h1 className="hero-title font-display max-w-[10em] text-balance sm:max-w-none">
                 Tomanan Transient House
               </h1>
               <a
                 href={GOOGLE_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pointer-events-auto text-balance text-xs font-semibold underline-offset-4 hover:underline lg:text-sm"
+                className="pointer-events-auto max-sm:max-w-[23em] text-balance text-sm font-semibold underline-offset-4 hover:underline sm:text-base"
               >
                 <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
                 {HOUSE_ADDRESS}
@@ -138,7 +145,7 @@ export default function Home() {
 
         <div className="page-shell">
           <section aria-labelledby="rooms-heading" className="py-6 sm:py-8 lg:py-10">
-            <h2 id="rooms-heading" className="mb-4 font-display text-4xl sm:mb-5 sm:text-5xl">Rooms</h2>
+            <h2 id="rooms-heading" className="mb-3 font-display text-section sm:mb-4">Rooms</h2>
             <RoomCarousel />
           </section>
 
@@ -150,7 +157,7 @@ export default function Home() {
           >
             <AvailabilitySearch />
             <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <p className="text-sm leading-5 sm:text-base">
+              <p className="text-pretty">
                 You can include your guest count.{" "}
                 <span className="sm:block">We’ll confirm availability in the chat.</span>
               </p>
@@ -162,16 +169,16 @@ export default function Home() {
                 Message us on Facebook
               </a>
             </div>
-            <p className="text-sm leading-5 text-muted-ink sm:mt-5 sm:border-t sm:border-line sm:pt-4">
+            <p className="text-balance text-sm text-muted-ink sm:mt-5 sm:border-t sm:border-line sm:pt-4">
               Check-in from 2 p.m. · Checkout by noon (Philippine time)
             </p>
           </section>
 
           <section
             aria-labelledby="faqs-heading"
-            className="mx-auto mb-8 grid max-w-6xl gap-5 sm:mb-12 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
+            className="mx-auto mb-8 grid max-w-6xl gap-3 sm:mb-12 sm:gap-4 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
           >
-            <h2 id="faqs-heading" className="font-display text-4xl sm:text-5xl">
+            <h2 id="faqs-heading" className="font-display text-section">
               FAQs
             </h2>
             <FaqAccordion />

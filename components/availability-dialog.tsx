@@ -31,14 +31,14 @@ export default function AvailabilityDialog({ availability, pointerEntry, nights,
           }}
         >
           <div className="flex items-center justify-between gap-2">
-            <Dialog.Title className="font-display text-3xl sm:text-4xl">
+            <Dialog.Title className="font-display text-2xl text-balance sm:text-3xl">
               {nights ? `Check-in for ${nights} ${nights === 1 ? "night" : "nights"}` : "All availability"}
             </Dialog.Title>
             <Dialog.Close aria-label="Close calendar" className="tap-control grid size-11 shrink-0 place-items-center rounded-full bg-paper active:bg-tide">
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <Dialog.Description className="mt-1 text-sm text-muted-ink">
+          <Dialog.Description className="mt-1 text-pretty text-sm text-muted-ink">
             {nights ? "Select a check-in date to see rooms for your entire stay." : "Select a date, then choose an available room to inquire."}
           </Dialog.Description>
           <AvailabilityCalendar calendar={availability} nights={nights} />

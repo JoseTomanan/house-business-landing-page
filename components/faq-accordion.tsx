@@ -36,7 +36,7 @@ export function FaqAccordion() {
                 aria-expanded={open}
                 aria-controls={`faq-answer-${index}`}
                 onClick={() => setOpenQuestion(open ? "" : question)}
-                className="faq-trigger tap-control flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 py-4 pr-2 text-left font-semibold sm:text-lg"
+                className="faq-trigger tap-control flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-4 pr-2 text-left text-pretty leading-snug font-semibold sm:text-lg"
               >
                 {question}
                 <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-lagoon" />
@@ -51,7 +51,7 @@ export function FaqAccordion() {
               className="faq-answer"
             >
               <div className="overflow-hidden">
-                <p className="max-w-prose pb-5 pr-11 text-sm leading-relaxed text-muted-ink sm:text-base">
+                <p className="max-w-prose pb-5 pr-10 leading-relaxed text-muted-ink">
                   {answer}
                 </p>
               </div>

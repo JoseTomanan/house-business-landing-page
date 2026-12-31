@@ -11,8 +11,9 @@
     "test": "node --experimental-strip-types --test tests/availability-route.test.mjs tests/availability-window.test.mjs tests/availability-endpoint.test.mjs tests/room-photos.test.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.1",
-    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource-variable/cabin": "^6.0.2",
+    "@fontsource-variable/noto-sans": "^6.0.2",
+    "@fontsource-variable/nunito-sans": "^6.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "embla-carousel-react": "^8.6.0",
