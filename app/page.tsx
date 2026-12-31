@@ -108,7 +108,7 @@ export default function Home() {
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tide text-lagoon sm:size-9">
           <House size={18} strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <span className="text-sm font-semibold tracking-wide">Tomanan Transient House</span>
+        <span className="text-sm font-semibold tracking-[0.015em]">Tomanan Transient House</span>
       </header>
 
       <main>
@@ -116,17 +116,17 @@ export default function Home() {
           <HeroCarousel />
           <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
             <div className="page-shell flex flex-col items-center gap-2 sm:gap-3">
-              <p className="text-sm font-medium tracking-wide text-tide sm:text-lg lg:text-xl">
+              <p className="text-sm font-medium tracking-[0.015em] text-tide sm:text-lg lg:text-xl">
                 Clean. Comfortable. Convenient.
               </p>
-              <h1 className="font-display text-[clamp(2rem,9vw,4.75rem)] leading-none tracking-[-0.015em]">
+              <h1 className="font-display max-w-[10.5em] text-[clamp(1.875rem,7vw,4.75rem)] text-balance sm:max-w-none">
                 Tomanan Transient House
               </h1>
               <a
                 href={GOOGLE_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pointer-events-auto text-balance text-xs font-semibold underline-offset-4 hover:underline lg:text-sm"
+                className="pointer-events-auto max-[384px]:max-w-[24em] text-balance text-xs font-semibold underline-offset-4 hover:underline lg:text-sm"
               >
                 <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
                 {HOUSE_ADDRESS}

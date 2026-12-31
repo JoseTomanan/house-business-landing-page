@@ -13,8 +13,8 @@
   --color-lagoon: #215864;
   --color-tide: #dbe9e9;
   --color-line: #bfcece;
-  --font-sans: "DM Sans Variable", system-ui, sans-serif;
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Nunito Sans", "Noto Sans", system-ui, sans-serif;
+  --font-display: "Cabin", system-ui, sans-serif;
 }
 
 @theme inline {
@@ -37,6 +37,17 @@ body {
   --page-gutter-left: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-left, 0px));
   --page-gutter-right: max(clamp(1rem, 5vw, 4.5rem), env(safe-area-inset-right, 0px));
   padding-top: env(safe-area-inset-top, 0px);
+  font-synthesis-weight: none;
+  font-kerning: normal;
+  letter-spacing: -0.008em;
+  word-spacing: -0.02em;
+}
+
+.font-display {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  word-spacing: 0.025em;
+  line-height: 1.12;
 }
 
 #contact {

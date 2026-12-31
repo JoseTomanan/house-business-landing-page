@@ -101,7 +101,7 @@ export function RoomCarousel() {
         </span>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-5 bg-linear-to-t from-black/70 via-black/40 to-transparent px-4 pt-24 pb-5 text-white sm:px-7 sm:pb-6 lg:flex-row lg:items-end lg:justify-between lg:from-black/85 lg:via-black/55">
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 max-[360px]:-mx-1 lg:flex-col">
-            <h3 className="font-display text-[clamp(1.125rem,6vw,2rem)] leading-none text-shadow-[0_1px_4px_rgb(0_0_0/45%)] max-[360px]:text-lg/none sm:text-4xl">
+            <h3 className="font-display text-[clamp(1.125rem,6vw,2rem)] text-shadow-[0_1px_4px_rgb(0_0_0/45%)] max-[360px]:text-lg sm:text-4xl">
               {selectedRoom.name}
             </h3>
             <div className="flex items-center gap-2 text-xs whitespace-nowrap sm:gap-4 sm:text-sm">

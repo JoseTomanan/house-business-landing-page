@@ -19,8 +19,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-PH">
       <head>
-        <link rel="preload" href="/fonts/dm-sans-core.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/instrument-serif-core.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/nunito-sans-core.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/cabin-core.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="bg-paper font-sans text-ink antialiased">{children}</body>
     </html>
