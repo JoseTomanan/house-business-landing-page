@@ -19,7 +19,7 @@ type GalleryProps = {
 };
 
 export default function RoomGallery({ number, photos, pointerEntry, onDismiss }: GalleryProps) {
-  const { setApi, selectedIndex } = useCarouselSelection();
+  const { setApi, selectedIndex, plugins } = useCarouselSelection();
   const closeRef = useRef<HTMLButtonElement>(null);
   const entry = pointerEntry ? "dialog-entry" : "";
 
@@ -43,6 +43,7 @@ export default function RoomGallery({ number, photos, pointerEntry, onDismiss }:
           <Carousel
             aria-label={`Room ${number} photos`}
             opts={carouselOptions}
+            plugins={plugins}
             setApi={setApi}
             className="grid h-full max-h-[60rem] grid-rows-[auto_minmax(0,1fr)_auto]"
           >

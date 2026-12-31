@@ -46,7 +46,7 @@ const peso = new Intl.NumberFormat("en-PH", {
 });
 
 export function RoomCarousel() {
-  const { api, setApi, selectedIndex } = useCarouselSelection();
+  const { api, setApi, selectedIndex, plugins } = useCarouselSelection();
   const [gallery, setGallery] = useState<{
     room: (typeof rooms)[number];
     pointerEntry: boolean;
@@ -59,6 +59,7 @@ export function RoomCarousel() {
       aria-label="Browse rooms"
       className="min-w-0"
       opts={carouselOptions}
+      plugins={plugins}
       setApi={setApi}
     >
       <div className="room-browser relative isolate overflow-hidden rounded-2xl">
