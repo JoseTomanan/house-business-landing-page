@@ -100,18 +100,20 @@ export function RoomCarousel() {
           <Images className="size-5" />
         </span>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-5 bg-linear-to-t from-black/70 via-black/40 to-transparent px-4 pt-24 pb-5 text-white sm:px-7 sm:pb-6 lg:flex-row lg:items-end lg:justify-between lg:from-black/85 lg:via-black/55">
-          <div>
-            <h3 className="font-display text-[clamp(1.875rem,9vw,2.5rem)] leading-none sm:text-5xl">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 max-[360px]:-mx-1 lg:flex-col">
+            <h3 className="font-display text-[clamp(1.125rem,6vw,2rem)] leading-none max-[360px]:text-lg/none sm:text-4xl">
               {selectedRoom.name}
             </h3>
-            <div className="mt-2 flex items-center gap-3 text-sm sm:gap-4">
-              <p className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 text-xs whitespace-nowrap sm:gap-4 sm:text-sm">
+              <p className="flex items-center gap-1 sm:gap-1.5">
                 <Users aria-hidden="true" className="size-4" />
-                {selectedRoom.guests} guests
+                <span>
+                  {selectedRoom.guests}<span className="sr-only sm:not-sr-only"> guests</span>
+                </span>
               </p>
-              <p className="border-l border-white/50 pl-3 sm:pl-4">
-                <span className="text-base font-semibold">{peso.format(selectedRoom.nightlyRate)}</span>
-                {" / night"}
+              <p className="border-l border-white/50 pl-2 sm:pl-4">
+                <span className="text-sm font-semibold sm:text-base">{peso.format(selectedRoom.nightlyRate)}</span>
+                <span className="sm:ml-1">/night</span>
               </p>
             </div>
           </div>
