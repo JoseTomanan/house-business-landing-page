@@ -442,7 +442,7 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
         </div>
       )}
 
-      <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink sm:text-sm">
+      <ul aria-label="Availability legend" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink">
         {Object.entries(nights ? stayStyles : dayStyles).map(([status, style]) => {
           if (status === "Room switch required" && nights === 1) return null;
           return (

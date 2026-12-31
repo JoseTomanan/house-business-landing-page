@@ -48,7 +48,7 @@ export default function RoomGallery({ number, photos, pointerEntry, onDismiss }:
             className="grid h-full max-h-[60rem] grid-rows-[auto_minmax(0,1fr)_auto]"
           >
             <div className="flex items-center justify-between py-2">
-              <Dialog.Title className="font-display text-3xl">Room {number}</Dialog.Title>
+              <Dialog.Title className="font-display text-2xl sm:text-3xl">Room {number}</Dialog.Title>
               <Dialog.Close ref={closeRef} aria-label="Close photos" className={`${arrowClass} grid place-items-center`}>
                 <X className="size-5" />
               </Dialog.Close>

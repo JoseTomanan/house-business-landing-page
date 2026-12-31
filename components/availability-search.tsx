@@ -38,7 +38,7 @@ export function AvailabilitySearch() {
   return (
     <div ref={availability.container} onPointerEnter={loadAvailabilityDialog} onFocus={loadAvailabilityDialog}>
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <h2 id="availability-heading" className="font-display text-3xl sm:text-5xl">
+        <h2 id="availability-heading" className="font-display text-section">
           Availability
         </h2>
         <button
@@ -52,7 +52,7 @@ export function AvailabilitySearch() {
           View all availability
         </button>
       </div>
-      <p className="mt-1 text-sm text-muted-ink sm:mt-3 sm:text-base">
+      <p className="mt-1 text-pretty text-muted-ink sm:mt-2">
         Find check-in dates with the same room free every night.
       </p>
       <form

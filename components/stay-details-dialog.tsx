@@ -45,7 +45,7 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
           <Dialog.Close className="tap-control -ml-2 flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-lagoon active:bg-tide">
             <ArrowLeft aria-hidden="true" size={18} /> Back to calendar
           </Dialog.Close>
-          <Dialog.Title className="mt-2 font-display text-3xl">
+          <Dialog.Title className="mt-2 font-display text-2xl sm:text-3xl">
             {rooms.length ? "Stay details" : status}
           </Dialog.Title>
           <Dialog.Description className="my-3 grid grid-cols-2 gap-2 text-sm text-muted-ink">
@@ -86,7 +86,7 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
                   ₱{room ? getEstimatedRoomTotal(room, nights).toLocaleString("en-PH") : "—"}
                 </span>
               </p>
-              <p className="mt-1 text-sm text-muted-ink">
+              <p className="mt-1 text-pretty text-sm text-muted-ink">
                 Include your guest count in your message so we can confirm the final price.
               </p>
             </div>

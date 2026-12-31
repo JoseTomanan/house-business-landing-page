@@ -30,14 +30,14 @@ export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, 
       <Dialog.Portal>
         <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-ink/50`} />
         <Dialog.Content
-          className={`${entry} inquiry-card fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 text-ink shadow-xl`}
+          className={`${entry} inquiry-card fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-4 text-ink shadow-xl sm:p-6`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             onReturnFocus();
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <Dialog.Title className="text-xl font-semibold">Booking inquiry</Dialog.Title>
+            <Dialog.Title className="font-display text-2xl sm:text-3xl">Booking inquiry</Dialog.Title>
             <Dialog.Close
               aria-label="Close"
               className="tap-control -mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-paper"
@@ -106,7 +106,7 @@ export function InquiryActions({ message, disabled = false }: { message: string;
               aria-disabled={disabled || undefined}
               target={destination.protocol === "https:" ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-xs font-semibold hover:border-lagoon hover:bg-paper aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:text-sm"
+              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-sm font-semibold hover:border-lagoon hover:bg-paper aria-disabled:pointer-events-none aria-disabled:opacity-50"
             >
               <Icon aria-hidden="true" size={24} className={color} />
               {name}
