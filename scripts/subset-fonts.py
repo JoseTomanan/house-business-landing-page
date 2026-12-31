@@ -61,7 +61,9 @@ serif = build(
     "@fontsource/instrument-serif", "instrument-serif-latin-400-normal.woff2",
     "instrument-serif", "Instrument Serif",
     # Keep kerning pairs together even when only a dialog uses them.
-    "Tomanan Transient House Rooms Room 12345 Availability FAQs Contact us Nfwk’-",
+    "Tomanan Transient House Rooms Room 12345 "
+    "Terrace Room Intimacy Room Super Private Room French Room Family Room "
+    "Availability FAQs Contact us Nfwk’-",
     "All availability Check-in for 0123456789 nights Stay details No match "
     "Room switch required Availability unknown Can’t check full stay",
 )

@@ -1,3 +1,4 @@
+import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { useEffect, useState } from "react";
 import type { CarouselApi } from "@/components/ui/carousel";
 
@@ -10,11 +11,37 @@ export const carouselOptions = {
 };
 
 export function useCarouselSelection() {
+  const [plugins] = useState(() => [WheelGesturesPlugin()]);
   const [api, setApi] = useState<CarouselApi>();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
     if (!api) return;
+
+    const viewport = api.rootNode();
+    let shiftDirection = 0;
+    let lastShiftTime = 0;
+
+    // Browsers can report Shift+wheel on either axis. Handle it before
+    // the wheel plugin so one burst advances just one slide.
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) {
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (!event.shiftKey) return;
+
+      const direction = Math.sign(event.deltaX || event.deltaY);
+      if (!direction) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (direction !== shiftDirection || event.timeStamp - lastShiftTime > 150) {
+        if (direction > 0) api.scrollNext();
+        else api.scrollPrev();
+        shiftDirection = direction;
+      }
+      lastShiftTime = event.timeStamp;
+    };
 
     function updateSelection(carousel: NonNullable<CarouselApi>) {
       setSelectedIndex(carousel.selectedScrollSnap());
@@ -27,13 +54,15 @@ export function useCarouselSelection() {
     }
 
     updateSelection(api);
+    viewport.addEventListener("wheel", handleWheel, { capture: true, passive: false });
     api.on("select", updateSelection).on("reInit", updateSelection);
     api.on("pointerUp", settleReducedSwipe);
     return () => {
+      viewport.removeEventListener("wheel", handleWheel, true);
       api.off("pointerUp", settleReducedSwipe);
       api.off("select", updateSelection).off("reInit", updateSelection);
     };
   }, [api]);
 
-  return { api, setApi, selectedIndex };
+  return { api, setApi, selectedIndex, plugins };
 }

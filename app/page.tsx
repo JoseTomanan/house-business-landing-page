@@ -137,13 +137,8 @@ export default function Home() {
         </div>
 
         <div className="page-shell">
-          <section aria-labelledby="rooms-heading" className="grid items-center gap-5 py-6 sm:gap-8 sm:py-8 md:grid-cols-[1fr_2fr] lg:gap-12 lg:py-10">
-            <div>
-              <h2 id="rooms-heading" className="font-display text-4xl sm:text-5xl">Rooms</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-ink sm:text-base">
-                Browse five rooms for short stays and compare nightly rates.
-              </p>
-            </div>
+          <section aria-labelledby="rooms-heading" className="py-6 sm:py-8 lg:py-10">
+            <h2 id="rooms-heading" className="mb-4 font-display text-4xl sm:mb-5 sm:text-5xl">Rooms</h2>
             <RoomCarousel />
           </section>
 
