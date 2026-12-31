@@ -1,6 +1,6 @@
 "use client";
 
-import { Expand, Users } from "lucide-react";
+import { Images, Users } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -61,7 +61,7 @@ export function RoomCarousel() {
       opts={carouselOptions}
       setApi={setApi}
     >
-      <div className="relative isolate overflow-hidden rounded-2xl">
+      <div className="room-browser relative isolate overflow-hidden rounded-2xl">
         <CarouselContent className="ml-0 touch-[pan-y_pinch-zoom]">
           {rooms.map((room, index) => (
             <CarouselItem
@@ -88,11 +88,16 @@ export function RoomCarousel() {
                   className="object-cover"
                   draggable={false}
                 />
-                <Expand aria-hidden="true" className="absolute top-4 right-4 size-5 text-white drop-shadow-md sm:top-6 sm:right-6" />
               </button>
             </CarouselItem>
           ))}
         </CarouselContent>
+        <span
+          aria-hidden="true"
+          className="room-gallery-icon pointer-events-none absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-ink/75 text-white sm:top-5 sm:right-5"
+        >
+          <Images className="size-5" />
+        </span>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-5 bg-linear-to-t from-black/70 via-black/40 to-transparent px-4 pt-24 pb-5 text-white sm:px-7 sm:pb-6 lg:flex-row lg:items-end lg:justify-between lg:from-black/85 lg:via-black/55">
           <div>
             <h3 className="font-display text-[clamp(1.875rem,9vw,2.5rem)] leading-none sm:text-5xl">
