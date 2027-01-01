@@ -19,7 +19,7 @@ function matchOverscrollColor(footer: HTMLElement | null) {
 
 export function ContactFooter({ children }: { children: ReactNode }) {
   return (
-    <footer ref={matchOverscrollColor} id="contact" tabIndex={-1} className="bg-ink text-paper" aria-labelledby="contact-heading">
+    <footer ref={matchOverscrollColor} id="contact" tabIndex={-1} className="bg-deep-lagoon text-paper" aria-labelledby="contact-heading">
       {children}
     </footer>
   );

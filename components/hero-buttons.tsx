@@ -27,9 +27,9 @@ function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
 
 export function HeroButtons() {
   return (
-    <div className="mt-2 flex justify-center gap-2 sm:gap-3">
+    <div className="mt-2 flex flex-wrap justify-center gap-2 sm:gap-3">
       <a
-        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control bg-tide text-ink hover:bg-white"
+        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control bg-mist text-ink hover:bg-white hover:text-lagoon"
         href="#availability"
         onPointerEnter={loadAvailabilityDialog}
         onFocus={loadAvailabilityDialog}
@@ -39,7 +39,7 @@ export function HeroButtons() {
         <ArrowDown className="size-4 sm:size-5" aria-hidden="true" />
       </a>
       <a
-        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control border border-white/75 bg-ink/60 hover:bg-ink"
+        className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control border border-white/75 bg-deep-lagoon/86 text-white hover:bg-deep-lagoon"
         href="#contact"
         onClick={scrollToSection}
       >

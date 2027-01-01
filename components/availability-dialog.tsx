@@ -32,9 +32,9 @@ export default function AvailabilityDialog({ availability, pointerEntry, nights,
         >
           <div className="flex items-center justify-between gap-2">
             <Dialog.Title className="font-display text-2xl text-balance sm:text-3xl">
-              {nights ? `Check-in for ${nights} ${nights === 1 ? "night" : "nights"}` : "All availability"}
+              {nights ? `Check-in for ${nights} ${nights === 1 ? "night" : "nights"}` : "Availability calendar"}
             </Dialog.Title>
-            <Dialog.Close aria-label="Close calendar" className="tap-control grid size-11 shrink-0 place-items-center rounded-full bg-paper active:bg-tide">
+            <Dialog.Close aria-label="Close calendar" className="tap-control grid size-11 shrink-0 place-items-center rounded-full bg-tide hover:bg-line active:bg-line">
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
           </div>

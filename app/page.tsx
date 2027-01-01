@@ -1,11 +1,11 @@
-import { MapPin, MessageCircle, Phone } from "lucide-react";
-import Image from "next/image";
+import { MapPin, Phone } from "lucide-react";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { MessengerButton } from "@/components/messenger-button";
 import { HeroButtons } from "@/components/hero-buttons";
-import { HeroCarousel } from "@/components/hero-carousel";
+import { Hero } from "@/components/hero";
 import { RoomCarousel } from "@/components/room-carousel";
 import {
   FACEBOOK_URL,
@@ -105,43 +105,27 @@ function ContactSection() {
 export default function Home() {
   return (
     <>
-      <header className="page-shell flex items-center gap-3 py-2">
-        <span className="group size-8 shrink-0 sm:size-9">
-          <Image
-            src="/house-with-garden.svg"
-            alt=""
-            width={36}
-            height={36}
-            className="size-full transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none"
-          />
-        </span>
-        <span className="font-semibold">Tomanan Transient House</span>
-      </header>
-
       <main>
-        <div className="relative isolate overflow-hidden bg-ink">
-          <HeroCarousel />
-          <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
-            <div className="page-shell flex flex-col items-center gap-2">
-              <p className="text-base font-medium text-tide sm:text-lg">
-                Clean. Comfortable. Convenient.
-              </p>
-              <h1 className="hero-title font-display max-w-[10em] text-balance sm:max-w-none">
-                Tomanan Transient House
-              </h1>
-              <a
-                href={GOOGLE_MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pointer-events-auto max-sm:max-w-[23em] text-balance text-sm font-semibold underline-offset-4 hover:underline sm:text-base"
-              >
-                <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
-                {HOUSE_ADDRESS}
-              </a>
-              <HeroButtons />
-            </div>
+        <Hero>
+          <div className="page-shell flex flex-col items-center gap-2">
+            <p className="text-base font-medium text-tide sm:text-lg">
+              Clean. Comfortable. Convenient.
+            </p>
+            <h1 className="hero-title font-display max-w-[10em] text-balance sm:max-w-none">
+              Tomanan Transient House
+            </h1>
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pointer-events-auto max-sm:max-w-[23em] text-balance text-sm font-semibold underline-offset-4 hover:underline sm:text-base"
+            >
+              <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
+              {HOUSE_ADDRESS}
+            </a>
+            <HeroButtons />
           </div>
-        </div>
+        </Hero>
 
         <div className="page-shell">
           <section aria-labelledby="rooms-heading" className="py-6 sm:py-8 lg:py-10">
@@ -153,30 +137,21 @@ export default function Home() {
             id="availability"
             aria-labelledby="availability-heading"
             tabIndex={-1}
-            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide p-4 sm:mb-12 sm:p-8"
+            className="mb-8 scroll-mt-4 rounded-3xl bg-paper p-4 shadow-availability sm:mb-12 sm:p-8"
           >
             <AvailabilitySearch />
-            <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <p className="text-pretty">
-                You can include your guest count.{" "}
-                <span className="sm:block">We’ll confirm availability in the chat.</span>
-              </p>
-              <a
-                href={MESSENGER_URL} target="_blank" rel="noopener noreferrer"
-                className="tap-control inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-sm font-semibold text-lagoon underline underline-offset-4 active:bg-line lg:self-center"
-              >
-                <MessageCircle className="size-5" aria-hidden="true" />
-                Message us on Facebook
-              </a>
+            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 md:flex-row md:items-center md:justify-between">
+              <p className="text-pretty">Send your guest count so we can confirm availability.</p>
+              <MessengerButton />
             </div>
-            <p className="text-balance text-sm text-muted-ink sm:mt-5 sm:border-t sm:border-line sm:pt-4">
-              Check-in from 2 p.m. · Checkout by noon (Philippine time)
+            <p className="mt-4 text-balance text-sm text-muted-ink">
+              Check-in from 2 p.m. · Checkout by noon · Philippine time
             </p>
           </section>
 
           <section
             aria-labelledby="faqs-heading"
-            className="mx-auto mb-8 grid max-w-6xl gap-3 sm:mb-12 sm:gap-4 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
+            className="mb-8 grid gap-3 sm:mb-12 sm:gap-4 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
           >
             <h2 id="faqs-heading" className="font-display text-section">
               FAQs

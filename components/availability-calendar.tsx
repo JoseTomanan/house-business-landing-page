@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { Popover } from "radix-ui";
-import { MESSENGER_URL } from "@/constants";
+import { MessengerButton } from "./messenger-button";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { useAvailability } from "./use-availability";
@@ -53,7 +53,7 @@ const roomStatusClassName =
 // Use half the row gap on each side so adjacent tap targets don't overlap.
 const bookNowClassName =
   roomStatusClassName +
-  " tap-control relative cursor-pointer gap-1 bg-lagoon text-white hover:bg-ink active:bg-ink" +
+  " tap-control relative cursor-pointer gap-1 bg-lagoon text-white hover:bg-deep-lagoon active:bg-deep-lagoon" +
   " pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1";
 
 const roomStyles = {
@@ -97,7 +97,7 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
   const leadingDays = firstDay?.getUTCDay() ?? 0;
   const weekCount = Math.ceil((leadingDays + dates.length) / 7);
   const [selection, setSelection] = useState<Stay | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsEntry, setDetailsEntry] = useState<"pointer" | "keyboard" | null>(null);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
   const [inquiry, setInquiry] = useState<(RoomNight & { pointerEntry: boolean }) | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -305,9 +305,9 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
                         onFocus={loadStayDetails}
                         className={dayHeight + " calendar-day tap-control grid w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold disabled:cursor-wait " +
                           (highlighted ? "bg-lagoon text-white" : style.color)}
-                        onClick={() => {
+                        onClick={(event) => {
                           setSelection(stay);
-                          setDetailsOpen(true);
+                          setDetailsEntry(event.detail > 0 ? "pointer" : "keyboard");
                         }}
                       >
                         <time dateTime={date} aria-hidden="true" className={isToday ? "underline underline-offset-2" : ""}>
@@ -427,16 +427,16 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
           {failed ? (
             <>
               <p>Availability couldn’t load.</p>
-              <a className="tap-control mr-3 inline-flex min-h-11 items-center underline" href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">
-                Message us on Facebook
-              </a>
-              <button
-                type="button"
-                className="tap-control mt-2 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white active:bg-ink"
-                onClick={retry}
-              >
-                Try again
-              </button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="tap-control primary-action min-h-12 rounded-full bg-lagoon px-5 font-semibold text-white hover:bg-deep-lagoon active:bg-deep-lagoon"
+                  onClick={retry}
+                >
+                  Try again
+                </button>
+                <MessengerButton />
+              </div>
             </>
           ) : "Loading availability…"}
         </div>
@@ -459,11 +459,12 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
         })}
       </ul>
 
-      {detailsOpen && selection && nights && (
+      {detailsEntry && selection && nights && (
         <StayDetailsDialog
           stay={selection}
           nights={nights}
-          onDismiss={() => setDetailsOpen(false)}
+          pointerEntry={detailsEntry === "pointer"}
+          onDismiss={() => setDetailsEntry(null)}
           onReturnFocus={() => document.getElementById(dayButtonId(selection.checkIn))?.focus()}
         />
       )}

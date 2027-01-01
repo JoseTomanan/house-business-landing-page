@@ -37,7 +37,7 @@ export function HeroCarousel() {
           {[-1, 0, 1].map((copy) => (
             <div key={copy} aria-hidden={copy !== 0} className="flex">
               {photos.map(({ src, alt }) => (
-                <div key={src.src} className="hero-photo relative mx-0.5 h-(--hero-height)">
+                <div key={src.src} className="relative mx-0.5 h-(--hero-height)">
                   <Image
                     src={src}
                     alt={alt}
@@ -57,7 +57,7 @@ export function HeroCarousel() {
       </div>
       <button
         type="button"
-        className="tap-control absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full bg-ink/75 text-white focus-visible:outline-white motion-reduce:hidden sm:top-5 sm:right-5"
+        className="tap-control absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full photo-control hover:bg-ink active:bg-ink text-white focus-visible:outline-white motion-reduce:hidden sm:top-5 sm:right-5"
         aria-label={paused ? "Resume house photos" : "Pause house photos"}
         onClick={() => setPaused((current) => !current)}
       >
