@@ -145,7 +145,7 @@ export default function Home() {
 
         <div className="page-shell">
           <section aria-labelledby="rooms-heading" className="py-6 sm:py-8 lg:py-10">
-            <h2 id="rooms-heading" className="mb-3 font-display text-section sm:mb-4">Rooms</h2>
+            <h2 id="rooms-heading" className="mb-3 font-display text-section text-lagoon sm:mb-4">Rooms</h2>
             <RoomCarousel />
           </section>
 
@@ -153,7 +153,7 @@ export default function Home() {
             id="availability"
             aria-labelledby="availability-heading"
             tabIndex={-1}
-            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-tide p-4 sm:mb-12 sm:p-8"
+            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-paper p-4 shadow-availability sm:mb-12 sm:p-8"
           >
             <AvailabilitySearch />
             <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
@@ -178,7 +178,7 @@ export default function Home() {
             aria-labelledby="faqs-heading"
             className="mx-auto mb-8 grid max-w-6xl gap-3 sm:mb-12 sm:gap-4 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
           >
-            <h2 id="faqs-heading" className="font-display text-section">
+            <h2 id="faqs-heading" className="font-display text-section text-lagoon">
               FAQs
             </h2>
             <FaqAccordion />

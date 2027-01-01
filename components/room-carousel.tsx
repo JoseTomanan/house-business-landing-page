@@ -123,7 +123,7 @@ export function RoomCarousel() {
                 aria-label={`Show Room ${room.number}, ${room.name}`}
                 aria-pressed={index === selectedIndex}
                 onClick={(event) => api?.scrollTo(index, event.detail === 0)}
-                className="room-choice relative h-9 cursor-pointer rounded-lg outline-offset-2 outline-white max-sm:after:absolute max-sm:after:-inset-y-1 max-sm:after:inset-x-0 aria-pressed:outline-2 focus-visible:ring-2 focus-visible:ring-ink sm:h-11 sm:outline-offset-3 lg:h-14"
+                className="room-choice relative h-9 cursor-pointer rounded-lg outline-offset-2 outline-wall max-sm:after:absolute max-sm:after:-inset-y-1 max-sm:after:inset-x-0 aria-pressed:outline-2 focus-visible:ring-2 focus-visible:ring-ink sm:h-11 sm:outline-offset-3 lg:h-14"
               >
                 <Image src={room.photos[0]} alt="" fill sizes="80px" className="rounded-lg object-cover" />
               </button>

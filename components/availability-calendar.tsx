@@ -53,7 +53,7 @@ const roomStatusClassName =
 // Use half the row gap on each side so adjacent tap targets don't overlap.
 const bookNowClassName =
   roomStatusClassName +
-  " tap-control relative cursor-pointer gap-1 bg-lagoon text-white hover:bg-ink active:bg-ink" +
+  " tap-control relative cursor-pointer gap-1 bg-lagoon text-white hover:bg-deep-lagoon active:bg-deep-lagoon" +
   " pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1";
 
 const roomStyles = {
@@ -432,7 +432,7 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
               </a>
               <button
                 type="button"
-                className="tap-control mt-2 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white active:bg-ink"
+                className="tap-control mt-2 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white active:bg-deep-lagoon"
                 onClick={retry}
               >
                 Try again

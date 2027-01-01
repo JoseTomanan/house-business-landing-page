@@ -38,7 +38,7 @@ export function AvailabilitySearch() {
   return (
     <div ref={availability.container} onPointerEnter={loadAvailabilityDialog} onFocus={loadAvailabilityDialog}>
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <h2 id="availability-heading" className="font-display text-section">
+        <h2 id="availability-heading" className="font-display text-section text-lagoon">
           Availability
         </h2>
         <button
@@ -97,7 +97,7 @@ export function AvailabilitySearch() {
         </div>
         <button
           ref={submit} type="submit" aria-haspopup="dialog"
-          className="tap-control min-h-12 w-full rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-ink active:bg-ink sm:w-auto"
+          className="tap-control min-h-12 w-full rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-deep-lagoon active:bg-deep-lagoon sm:w-auto"
           onClick={(event) => setPointerEntry(event.detail > 0)}
         >
           Check availability
