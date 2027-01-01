@@ -97,7 +97,7 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
   const leadingDays = firstDay?.getUTCDay() ?? 0;
   const weekCount = Math.ceil((leadingDays + dates.length) / 7);
   const [selection, setSelection] = useState<Stay | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsEntry, setDetailsEntry] = useState<"pointer" | "keyboard" | null>(null);
   const [openDay, setOpenDay] = useState<OpenDay | null>(null);
   const [inquiry, setInquiry] = useState<(RoomNight & { pointerEntry: boolean }) | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -305,9 +305,9 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
                         onFocus={loadStayDetails}
                         className={dayHeight + " calendar-day tap-control grid w-full cursor-pointer content-center justify-items-center gap-0.5 font-semibold disabled:cursor-wait " +
                           (highlighted ? "bg-lagoon text-white" : style.color)}
-                        onClick={() => {
+                        onClick={(event) => {
                           setSelection(stay);
-                          setDetailsOpen(true);
+                          setDetailsEntry(event.detail > 0 ? "pointer" : "keyboard");
                         }}
                       >
                         <time dateTime={date} aria-hidden="true" className={isToday ? "underline underline-offset-2" : ""}>
@@ -459,11 +459,12 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
         })}
       </ul>
 
-      {detailsOpen && selection && nights && (
+      {detailsEntry && selection && nights && (
         <StayDetailsDialog
           stay={selection}
           nights={nights}
-          onDismiss={() => setDetailsOpen(false)}
+          pointerEntry={detailsEntry === "pointer"}
+          onDismiss={() => setDetailsEntry(null)}
           onReturnFocus={() => document.getElementById(dayButtonId(selection.checkIn))?.focus()}
         />
       )}

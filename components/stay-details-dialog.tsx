@@ -20,12 +20,14 @@ const explanations: Partial<Record<Stay["status"], string>> = {
 type StayDetailsProps = {
   stay: Stay;
   nights: number;
+  pointerEntry: boolean;
   onDismiss: () => void;
   onReturnFocus: () => void;
 };
 
-export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: StayDetailsProps) {
+export function StayDetailsDialog({ stay, nights, pointerEntry, onDismiss, onReturnFocus }: StayDetailsProps) {
   const [room, setRoom] = useState<RoomNumber>();
+  const entry = pointerEntry ? "dialog-entry" : "";
   const close = useDialogBack(onDismiss);
   const { checkIn, checkout, rooms, status } = stay;
   const choosingRoom = rooms.length > 0 && !room;
@@ -34,15 +36,15 @@ export function StayDetailsDialog({ stay, nights, onDismiss, onReturnFocus }: St
   return (
     <Dialog.Root open onOpenChange={close}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-ink/50`} />
         <Dialog.Content
-          className="availability-dialog fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl bg-white text-ink shadow-xl"
+          className={`${entry} availability-dialog fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl bg-white text-ink shadow-xl`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             onReturnFocus();
           }}
         >
-          <Dialog.Close className="tap-control -ml-2 flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-lagoon active:bg-tide">
+          <Dialog.Close className="tap-control -ml-2 flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-lagoon hover:bg-tide active:bg-tide">
             <ArrowLeft aria-hidden="true" size={18} /> Back to calendar
           </Dialog.Close>
           <Dialog.Title className="mt-2 font-display text-2xl sm:text-3xl">

@@ -168,6 +168,10 @@ a.contact-link:active {
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 
+  .calendar-entry[data-state] {
+    transition: none;
+  }
+
   .calendar-entry[data-state="open"] {
     animation: calendar-fade-in 200ms var(--ease-control);
   }
@@ -215,26 +219,25 @@ a.contact-link:active {
   outline-offset: 3px;
 }
 
+.tap-control,
+a.contact-link,
+.room-choice,
+.room-gallery-icon {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    scale 140ms var(--ease-control);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :is(.primary-action, .secondary-action, button.photo-control) {
-    transition: scale 160ms var(--ease-control);
+    transition-duration: 160ms;
   }
 
-  :is(.primary-action, .secondary-action, button.photo-control):active {
+  :is(.primary-action, .secondary-action, button.photo-control):active:not(:focus-visible) {
     scale: 0.97;
     transition-duration: 0s;
-  }
-
-  .inquiry-card .tap-control,
-  .hero-link,
-  a.contact-link,
-  .carousel-arrow,
-  .room-gallery-icon,
-  .inquiry-action,
-  .room-choice,
-  .calendar-day,
-  .calendar-arrow {
-    transition: scale 140ms var(--ease-control);
   }
 
   .inquiry-card .tap-control:active:not(:focus-visible),
@@ -250,12 +253,9 @@ a.contact-link:active {
   }
 }
 
-.dialog-entry {
+.dialog-entry,
+.calendar-entry {
   transition: opacity 200ms var(--ease-control);
-}
-
-.dialog-entry.inquiry-card {
-  transition-property: opacity, transform;
 }
 
 .copy-entry {
@@ -264,28 +264,34 @@ a.contact-link:active {
 
 @starting-style {
   .dialog-entry,
+  .calendar-entry,
   .copy-entry {
     opacity: 0;
   }
+}
 
-  .dialog-entry.inquiry-card {
-    transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  [role="dialog"].dialog-entry,
+  .calendar-sheet.calendar-entry {
+    transition-property: opacity, transform;
+
+    @starting-style {
+      transform: scale(0.97);
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog-entry {
+  .dialog-entry,
+  .calendar-entry {
     transition-duration: 140ms;
   }
 
   @starting-style {
     .dialog-entry,
+    .calendar-entry,
     .copy-entry {
       opacity: 0.7;
-    }
-
-    .dialog-entry.inquiry-card {
-      transform: none;
     }
   }
 }
@@ -365,6 +371,10 @@ a.contact-link:active {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .availability-dialog .room-choice:hover:not(:active, [aria-pressed="true"]) {
+    background-color: var(--color-line);
+  }
+
   .faq-trigger:hover {
     color: var(--color-lagoon);
   }
