@@ -1,12 +1,11 @@
 import { MapPin, Phone } from "lucide-react";
-import Image from "next/image";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { MessengerButton } from "@/components/messenger-button";
 import { HeroButtons } from "@/components/hero-buttons";
-import { HeroCarousel } from "@/components/hero-carousel";
+import { Hero } from "@/components/hero";
 import { RoomCarousel } from "@/components/room-carousel";
 import {
   FACEBOOK_URL,
@@ -106,43 +105,27 @@ function ContactSection() {
 export default function Home() {
   return (
     <>
-      <header className="page-shell flex items-center gap-3 py-2">
-        <span className="size-8 shrink-0 sm:size-9">
-          <Image
-            src="/house-with-garden.svg"
-            alt=""
-            width={36}
-            height={36}
-            className="size-full"
-          />
-        </span>
-        <span className="font-semibold">Tomanan Transient House</span>
-      </header>
-
       <main>
-        <div className="relative isolate overflow-hidden bg-ink">
-          <HeroCarousel />
-          <div className="hero-caption pointer-events-none absolute inset-x-0 bottom-0 text-center text-white">
-            <div className="page-shell flex flex-col items-center gap-2">
-              <p className="text-base font-medium text-tide sm:text-lg">
-                Clean. Comfortable. Convenient.
-              </p>
-              <h1 className="hero-title font-display max-w-[10em] text-balance sm:max-w-none">
-                Tomanan Transient House
-              </h1>
-              <a
-                href={GOOGLE_MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pointer-events-auto max-sm:max-w-[23em] text-balance text-sm font-semibold underline-offset-4 hover:underline sm:text-base"
-              >
-                <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
-                {HOUSE_ADDRESS}
-              </a>
-              <HeroButtons />
-            </div>
+        <Hero>
+          <div className="page-shell flex flex-col items-center gap-2">
+            <p className="text-base font-medium text-tide sm:text-lg">
+              Clean. Comfortable. Convenient.
+            </p>
+            <h1 className="hero-title font-display max-w-[10em] text-balance sm:max-w-none">
+              Tomanan Transient House
+            </h1>
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pointer-events-auto max-sm:max-w-[23em] text-balance text-sm font-semibold underline-offset-4 hover:underline sm:text-base"
+            >
+              <MapPin className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" />
+              {HOUSE_ADDRESS}
+            </a>
+            <HeroButtons />
           </div>
-        </div>
+        </Hero>
 
         <div className="page-shell">
           <section aria-labelledby="rooms-heading" className="py-6 sm:py-8 lg:py-10">

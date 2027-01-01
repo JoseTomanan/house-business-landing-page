@@ -63,6 +63,16 @@ body {
   padding-right: var(--page-gutter-right);
 }
 
+.hero-header {
+  background: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-header {
+    transform: translateY(var(--header-offset, 0%));
+  }
+}
+
 .hero-carousel {
   --hero-height: max(20rem, calc(100svh * 5 / 6));
   background: var(--color-paper);
