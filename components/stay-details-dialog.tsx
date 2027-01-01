@@ -38,16 +38,16 @@ export function StayDetailsDialog({ stay, nights, pointerEntry, onDismiss, onRet
       <Dialog.Portal>
         <Dialog.Overlay className={`${entry} fixed inset-0 z-50 bg-ink/50`} />
         <Dialog.Content
-          className={`${entry} availability-dialog fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl bg-white text-ink shadow-xl`}
+          className={`${entry} availability-dialog fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl bg-white text-ink shadow-xl`}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             onReturnFocus();
           }}
         >
-          <Dialog.Close className="tap-control -ml-2 flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-lagoon hover:bg-tide active:bg-tide">
+          <Dialog.Close className="tap-control -mt-2 -ml-2 flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-lagoon hover:bg-tide active:bg-tide">
             <ArrowLeft aria-hidden="true" size={18} /> Back to calendar
           </Dialog.Close>
-          <Dialog.Title className="mt-2 font-display text-2xl sm:text-3xl">
+          <Dialog.Title className="font-display text-2xl sm:text-3xl">
             {rooms.length ? "Stay details" : status}
           </Dialog.Title>
           <Dialog.Description className="my-3 grid grid-cols-2 gap-2 text-sm text-muted-ink">

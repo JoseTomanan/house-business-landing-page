@@ -68,20 +68,20 @@ export function InquiryActions({ message, disabled = false }: { message: string;
 
   return (
     <>
-      <div className="mt-3 rounded-xl bg-tide px-3 pt-3 pb-1">
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-tide py-2 pr-1 pl-3">
         <p className={disabled ? "text-muted-ink" : "select-all"}>{message}</p>
         <button
           type="button"
+          aria-label="Copy message"
           disabled={disabled}
-          className="tap-control inquiry-action -ml-2 mt-1 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-semibold text-lagoon enabled:hover:bg-line enabled:active:bg-line disabled:cursor-default disabled:opacity-50"
+          className="tap-control inquiry-action grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-lagoon enabled:hover:bg-line enabled:active:bg-line disabled:cursor-default disabled:opacity-50"
           onClick={(event) => copyMessage(event.detail > 0)}
         >
           {copied ? (
-            <Check aria-hidden="true" size={16} className={feedback === "copied-pointer" ? "copy-entry" : ""} />
+            <Check aria-hidden="true" size={18} className={feedback === "copied-pointer" ? "copy-entry" : ""} />
           ) : (
-            <Copy aria-hidden="true" size={16} />
+            <Copy aria-hidden="true" size={18} />
           )}
-          {copied ? "Copied!" : "Copy message"}
         </button>
       </div>
       <p role="status" className="my-2 text-sm text-muted-ink">
@@ -106,7 +106,7 @@ export function InquiryActions({ message, disabled = false }: { message: string;
               aria-disabled={disabled || undefined}
               target={destination.protocol === "https:" ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-sm font-semibold hover:border-lagoon hover:bg-tide active:bg-line aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-sm font-semibold hover:border-lagoon hover:bg-tide active:bg-line aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:min-h-11 sm:flex-row sm:gap-2"
             >
               <Icon aria-hidden="true" size={24} className={color} />
               {name}
