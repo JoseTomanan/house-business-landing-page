@@ -1,9 +1,10 @@
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import { FaFacebook, FaFacebookMessenger, FaGithub } from "react-icons/fa6";
 import { AvailabilitySearch } from "@/components/availability-search";
 import { ContactFooter } from "@/components/contact-footer";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { MessengerButton } from "@/components/messenger-button";
 import { HeroButtons } from "@/components/hero-buttons";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { RoomCarousel } from "@/components/room-carousel";
@@ -106,13 +107,13 @@ export default function Home() {
   return (
     <>
       <header className="page-shell flex items-center gap-3 py-2">
-        <span className="group size-8 shrink-0 sm:size-9">
+        <span className="size-8 shrink-0 sm:size-9">
           <Image
             src="/house-with-garden.svg"
             alt=""
             width={36}
             height={36}
-            className="size-full transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none"
+            className="size-full"
           />
         </span>
         <span className="font-semibold">Tomanan Transient House</span>
@@ -145,7 +146,7 @@ export default function Home() {
 
         <div className="page-shell">
           <section aria-labelledby="rooms-heading" className="py-6 sm:py-8 lg:py-10">
-            <h2 id="rooms-heading" className="mb-3 font-display text-section text-lagoon sm:mb-4">Rooms</h2>
+            <h2 id="rooms-heading" className="mb-3 font-display text-section sm:mb-4">Rooms</h2>
             <RoomCarousel />
           </section>
 
@@ -153,32 +154,23 @@ export default function Home() {
             id="availability"
             aria-labelledby="availability-heading"
             tabIndex={-1}
-            className="mx-auto mb-8 max-w-6xl scroll-mt-4 rounded-2xl bg-paper p-4 shadow-availability sm:mb-12 sm:p-8"
+            className="mb-8 scroll-mt-4 rounded-3xl bg-paper p-4 shadow-availability sm:mb-12 sm:p-8"
           >
             <AvailabilitySearch />
-            <div className="mt-4 flex flex-col border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <p className="text-pretty">
-                You can include your guest count.{" "}
-                <span className="sm:block">We’ll confirm availability in the chat.</span>
-              </p>
-              <a
-                href={MESSENGER_URL} target="_blank" rel="noopener noreferrer"
-                className="tap-control inline-flex min-h-11 items-center gap-2 self-start rounded-lg text-sm font-semibold text-lagoon underline underline-offset-4 active:bg-line lg:self-center"
-              >
-                <MessageCircle className="size-5" aria-hidden="true" />
-                Message us on Facebook
-              </a>
+            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 md:flex-row md:items-center md:justify-between">
+              <p className="text-pretty">Send your guest count so we can confirm availability.</p>
+              <MessengerButton />
             </div>
-            <p className="text-balance text-sm text-muted-ink sm:mt-5 sm:border-t sm:border-line sm:pt-4">
-              Check-in from 2 p.m. · Checkout by noon (Philippine time)
+            <p className="mt-4 text-balance text-sm text-muted-ink">
+              Check-in from 2 p.m. · Checkout by noon · Philippine time
             </p>
           </section>
 
           <section
             aria-labelledby="faqs-heading"
-            className="mx-auto mb-8 grid max-w-6xl gap-3 sm:mb-12 sm:gap-4 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
+            className="mb-8 grid gap-3 sm:mb-12 sm:gap-4 md:grid-cols-[1fr_2fr] md:gap-8 lg:gap-12"
           >
-            <h2 id="faqs-heading" className="font-display text-section text-lagoon">
+            <h2 id="faqs-heading" className="font-display text-section">
               FAQs
             </h2>
             <FaqAccordion />

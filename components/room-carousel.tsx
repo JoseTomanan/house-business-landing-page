@@ -95,7 +95,7 @@ export function RoomCarousel() {
         </CarouselContent>
         <span
           aria-hidden="true"
-          className="room-gallery-icon pointer-events-none absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-ink/75 text-white sm:top-5 sm:right-5"
+          className="room-gallery-icon pointer-events-none absolute top-3 right-3 grid size-11 place-items-center rounded-full photo-control text-white sm:top-5 sm:right-5"
         >
           <Images className="size-5" />
         </span>

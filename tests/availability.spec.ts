@@ -38,7 +38,7 @@ async function delayRemainder(page: Page) {
 }
 
 async function browse(page: Page) {
-  await page.getByRole("button", { name: "View all availability" }).click();
+  await page.getByRole("button", { name: "View calendar" }).click();
 }
 
 test.skip(process.env.NEXT_PUBLIC_STAGED_AVAILABILITY === "false", "These tests exercise staged loading.");
@@ -97,10 +97,11 @@ test("guests can message management when availability fails to load", async ({ p
 
   await page.goto("/");
   await page.getByRole("link", { name: "Check availability" }).click();
+  await expect(page.getByRole("link", { name: "Chat on Messenger" })).toHaveAttribute("href", MESSENGER_URL);
   await browse(page);
   await expect(page.getByText("Availability couldn’t load.")).toBeVisible();
 
-  const messenger = page.getByRole("dialog").getByRole("link", { name: "Message us on Facebook" });
+  const messenger = page.getByRole("dialog").getByRole("link", { name: "Chat on Messenger" });
   await expect(messenger).toBeVisible();
   await expect(messenger).toHaveAttribute("href", MESSENGER_URL);
   await page.getByRole("button", { name: "Try again" }).click();

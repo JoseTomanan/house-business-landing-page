@@ -16,10 +16,10 @@
   --color-mist: color-mix(in srgb, var(--color-wall) 46%, white);
   --color-tide: #f5f5f5;
   --color-line: #d8d8d8;
-  --shadow-availability: 0 1px 4px rgb(0 0 0 / 10%), 0 5px 18px rgb(0 0 0 / 6%);
-  --font-sans: "Nunito Sans", "Noto Sans", system-ui, sans-serif;
+  --shadow-availability: 0 2px 6px rgb(0 0 0 / 5%), 0 10px 32px rgb(0 0 0 / 7%);
+  --font-sans: system-ui, "Noto Sans", sans-serif;
   --text-section: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
-  --font-display: "Cabin", system-ui, sans-serif;
+  --font-display: var(--font-sans);
 }
 
 @theme inline {
@@ -47,7 +47,8 @@ body {
 }
 
 .font-display {
-  font-weight: 500;
+  font-weight: 600;
+  font-optical-sizing: auto;
   letter-spacing: -0.025em;
   line-height: 1.1;
 }
@@ -89,22 +90,15 @@ body {
   animation-play-state: paused;
 }
 
-.hero-photo::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: min(100%, clamp(23rem, 30vw, 26rem));
-  pointer-events: none;
-  background: linear-gradient(transparent, rgb(0 0 0 / 46%) 42%, rgb(0 0 0 / 56%));
-}
-
 .hero-caption {
   padding-block: 5rem clamp(1.25rem, 3vw, 3rem);
-  text-shadow: 0 1px 5px rgb(0 0 0 / 80%);
+  background: linear-gradient(transparent, rgb(0 0 0 / 55%) 30%, rgb(0 0 0 / 65%));
+  text-shadow: 0 1px 3px rgb(0 0 0 / 40%);
 }
 
 .hero-title {
   font-size: clamp(2rem, 10vw, 2.75rem);
+  letter-spacing: -0.035em;
   line-height: 1.04;
 }
 
@@ -115,8 +109,35 @@ body {
 }
 
 .hero-link {
-  @apply pointer-events-auto min-h-11 gap-1 rounded-full px-3 text-sm font-semibold min-[22.5rem]:text-base sm:min-h-12 sm:gap-2 sm:px-5 lg:min-h-14 lg:px-6;
+  @apply pointer-events-auto min-h-11 gap-1 rounded-full px-2 text-sm font-semibold min-[22.5rem]:px-3 min-[22.5rem]:text-base sm:min-h-12 sm:gap-2 sm:px-5 lg:min-h-14 lg:px-6;
   text-shadow: none;
+}
+
+.photo-control {
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(12px);
+}
+
+.secondary-action {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-tide px-5 text-base font-semibold text-lagoon hover:bg-line active:bg-line;
+}
+
+.primary-action {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .photo-control {
+    background: var(--color-ink);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .photo-control,
+  .secondary-action {
+    border: 1px solid currentColor;
+  }
 }
 
 .contact-link {
@@ -197,6 +218,15 @@ a.contact-link:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :is(.primary-action, .secondary-action, button.photo-control) {
+    transition: scale 160ms var(--ease-control);
+  }
+
+  :is(.primary-action, .secondary-action, button.photo-control):active {
+    scale: 0.97;
+    transition-duration: 0s;
+  }
+
   .inquiry-card .tap-control,
   .hero-link,
   a.contact-link,

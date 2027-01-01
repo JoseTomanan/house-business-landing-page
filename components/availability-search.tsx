@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { CalendarDays, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useAvailability } from "./use-availability";
@@ -37,23 +37,11 @@ export function AvailabilitySearch() {
 
   return (
     <div ref={availability.container} onPointerEnter={loadAvailabilityDialog} onFocus={loadAvailabilityDialog}>
-      <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <h2 id="availability-heading" className="font-display text-section text-lagoon">
-          Availability
-        </h2>
-        <button
-          type="button" aria-haspopup="dialog"
-          className="tap-control min-h-11 rounded-lg text-sm font-semibold text-lagoon underline underline-offset-4 active:bg-line sm:text-base"
-          onClick={(event) => {
-            setPointerEntry(event.detail > 0);
-            open("browse", event.currentTarget);
-          }}
-        >
-          View all availability
-        </button>
-      </div>
+      <h2 id="availability-heading" className="font-display text-section">
+        Availability
+      </h2>
       <p className="mt-1 text-pretty text-muted-ink sm:mt-2">
-        Find check-in dates with the same room free every night.
+        Find a room for your entire stay.
       </p>
       <form
         className="mt-3 flex flex-wrap items-center gap-3 sm:mt-5"
@@ -64,9 +52,9 @@ export function AvailabilitySearch() {
           if (submit.current) open(nights, submit.current);
         }}
       >
-        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 md:w-auto">
           <label htmlFor="nights" className="text-base font-semibold">Nights</label>
-          <div className="flex w-fit items-center rounded-full border border-line bg-white px-1">
+          <div className="flex w-fit max-w-full items-center rounded-full border border-line bg-white px-1">
             <button
               type="button" aria-label="Decrease nights" className={stepClass}
               disabled={valid && nights === 1}
@@ -84,7 +72,7 @@ export function AvailabilitySearch() {
               aria-invalid={error}
               aria-describedby={error ? "nights-error" : undefined}
               onChange={(event) => setValue(event.target.value)}
-              className="h-11 w-16 rounded-lg text-center text-base font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-lagoon"
+              className="h-11 w-16 min-w-0 rounded-lg text-center text-base font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-lagoon"
             />
             <button
               type="button" aria-label="Increase nights" className={stepClass}
@@ -97,10 +85,21 @@ export function AvailabilitySearch() {
         </div>
         <button
           ref={submit} type="submit" aria-haspopup="dialog"
-          className="tap-control min-h-12 w-full rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-deep-lagoon active:bg-deep-lagoon sm:w-auto"
+          className="tap-control primary-action min-h-12 w-full rounded-full bg-lagoon px-6 font-semibold text-white hover:bg-deep-lagoon active:bg-deep-lagoon md:w-auto"
           onClick={(event) => setPointerEntry(event.detail > 0)}
         >
           Check availability
+        </button>
+        <button
+          type="button" aria-haspopup="dialog"
+          className="tap-control secondary-action w-full md:w-auto"
+          onClick={(event) => {
+            setPointerEntry(event.detail > 0);
+            open("browse", event.currentTarget);
+          }}
+        >
+          <CalendarDays className="size-5" aria-hidden="true" />
+          View calendar
         </button>
       </form>
       {error && <p id="nights-error" role="alert" className="mt-2 text-sm text-red-900">Enter a whole number from 1 to 365.</p>}

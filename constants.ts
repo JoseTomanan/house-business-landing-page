@@ -32,7 +32,7 @@ export const FAQS = [
   },
   {
     question: "Which nights should I check on the calendar?",
-    answer: "Enter 2 nights for a Friday-to-Sunday stay. Select Friday to see rooms free for both Friday and Saturday nights. Sunday is checkout. Choose View all availability to browse one night at a time.",
+    answer: "Enter 2 nights for a Friday-to-Sunday stay. Select Friday to see rooms free for both Friday and Saturday nights. Sunday is checkout. Choose View calendar to browse one night at a time.",
   },
   {
     question: "Can I add additional guests per room?",

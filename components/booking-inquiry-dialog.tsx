@@ -40,7 +40,7 @@ export function BookingInquiryDialog({ selection: { date, room }, pointerEntry, 
             <Dialog.Title className="font-display text-2xl sm:text-3xl">Booking inquiry</Dialog.Title>
             <Dialog.Close
               aria-label="Close"
-              className="tap-control -mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-paper"
+              className="tap-control -mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-tide active:bg-line"
             >
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
@@ -68,12 +68,12 @@ export function InquiryActions({ message, disabled = false }: { message: string;
 
   return (
     <>
-      <div className="mt-3 rounded-xl bg-paper px-3 pt-3 pb-1">
+      <div className="mt-3 rounded-xl bg-tide px-3 pt-3 pb-1">
         <p className={disabled ? "text-muted-ink" : "select-all"}>{message}</p>
         <button
           type="button"
           disabled={disabled}
-          className="tap-control inquiry-action -ml-2 mt-1 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-semibold text-lagoon enabled:hover:bg-tide disabled:cursor-default disabled:opacity-50"
+          className="tap-control inquiry-action -ml-2 mt-1 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-semibold text-lagoon enabled:hover:bg-line enabled:active:bg-line disabled:cursor-default disabled:opacity-50"
           onClick={(event) => copyMessage(event.detail > 0)}
         >
           {copied ? (
@@ -106,7 +106,7 @@ export function InquiryActions({ message, disabled = false }: { message: string;
               aria-disabled={disabled || undefined}
               target={destination.protocol === "https:" ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-sm font-semibold hover:border-lagoon hover:bg-paper aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="tap-control inquiry-action flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line py-2 text-sm font-semibold hover:border-lagoon hover:bg-tide active:bg-line aria-disabled:pointer-events-none aria-disabled:opacity-50"
             >
               <Icon aria-hidden="true" size={24} className={color} />
               {name}

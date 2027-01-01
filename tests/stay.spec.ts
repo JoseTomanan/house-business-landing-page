@@ -128,7 +128,7 @@ test("browse bypasses validation and restores the opener", async ({ page }) => {
     await expect(page.locator("#nights-error")).toContainText("365");
     await expect(field).toBeFocused();
   }
-  const browse = page.getByRole("button", { name: "View all availability" });
+  const browse = page.getByRole("button", { name: "View calendar" });
   await browse.click();
   await expect(page.locator("#day-2026-12-31")).toHaveClass(/bg-gray-100/);
   await page.locator("#day-2026-12-31").click();
@@ -157,7 +157,7 @@ test.describe("phone calendar", () => {
         }
       });
     });
-    const browse = page.getByRole("button", { name: "View all availability" });
+    const browse = page.getByRole("button", { name: "View calendar" });
     await browse.tap();
     const sheet = page.getByRole("dialog");
     await expect(page.locator("body")).toHaveAttribute("data-calendar-motion", "calendar-rise");

@@ -27,7 +27,7 @@ function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
 
 export function HeroButtons() {
   return (
-    <div className="mt-2 flex justify-center gap-2 sm:gap-3">
+    <div className="mt-2 flex flex-wrap justify-center gap-2 sm:gap-3">
       <a
         className="inline-flex shrink-0 items-center justify-center whitespace-nowrap hero-link tap-control bg-mist text-ink hover:bg-white hover:text-lagoon"
         href="#availability"

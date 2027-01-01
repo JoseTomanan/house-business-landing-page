@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { Popover } from "radix-ui";
-import { MESSENGER_URL } from "@/constants";
+import { MessengerButton } from "./messenger-button";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { useAvailability } from "./use-availability";
@@ -427,16 +427,16 @@ export function AvailabilityCalendar({ calendar, nights }: CalendarProps) {
           {failed ? (
             <>
               <p>Availability couldn’t load.</p>
-              <a className="tap-control mr-3 inline-flex min-h-11 items-center underline" href={MESSENGER_URL} target="_blank" rel="noopener noreferrer">
-                Message us on Facebook
-              </a>
-              <button
-                type="button"
-                className="tap-control mt-2 min-h-11 rounded-full bg-lagoon px-5 font-semibold text-white active:bg-deep-lagoon"
-                onClick={retry}
-              >
-                Try again
-              </button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="tap-control primary-action min-h-12 rounded-full bg-lagoon px-5 font-semibold text-white hover:bg-deep-lagoon active:bg-deep-lagoon"
+                  onClick={retry}
+                >
+                  Try again
+                </button>
+                <MessengerButton />
+              </div>
             </>
           ) : "Loading availability…"}
         </div>
