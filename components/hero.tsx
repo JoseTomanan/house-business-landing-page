@@ -45,7 +45,7 @@ export function Hero({ children }: { children: ReactNode }) {
         ref={headerRef}
         className="hero-header pointer-events-none motion-safe:sticky top-0 z-10"
       >
-        <div className="page-shell flex items-center gap-3 py-2">
+        <div className="page-shell flex items-center gap-3 py-3.5">
           <Image
             src="/house-with-garden.svg"
             alt=""
